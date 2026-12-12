@@ -1,0 +1,17 @@
+# Fictional project for the offline demo. Every name, id and domain is invented.
+name: pocket-chat
+status: active
+description: "AI assistant: API Gateway and Lambda in front of Amazon Bedrock, history in DynamoDB."
+repo: example-org/pocket-chat
+
+cloud:
+  aws_accounts:
+    - {id: "333344445555", region: us-east-1}
+
+kill_switch: "terraform destroy; revoke the Bedrock model access in the console"
+
+cost:
+  expected_floor_monthly: 0.5
+  explanation: "Bedrock tokens are the cost, capped by a per-user daily quota in the API."
+
+notes: ""

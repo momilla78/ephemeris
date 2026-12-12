@@ -1,0 +1,17 @@
+# Fictional project for the offline demo. Every name, id and domain is invented.
+name: harbor-vpn
+status: dormant
+description: "On-demand WireGuard VPN: the instance starts when needed, the address survives a stop."
+repo: example-org/harbor-vpn
+
+cloud:
+  aws_accounts:
+    - {id: "555566667777", region: eu-south-1}
+
+kill_switch: "aws ec2 release-address --allocation-id <eip>; terraform destroy"
+
+cost:
+  expected_floor_monthly: 7.0
+  explanation: "Kept on purpose: the Elastic IP and the root volume stay allocated so clients keep one endpoint."
+
+notes: ""

@@ -1,0 +1,11 @@
+# Accepted security findings: one entry per finding judged and accepted,
+# always with the reason. Accepted findings stay visible, not as problems.
+# Fields: project (registry name or checkout folder), tool, rule,
+# optional path glob, reason. Example:
+#
+# - project: example-project
+#   tool: gitleaks
+#   rule: generic-api-key
+#   path: "tests/fixtures/*"
+#   reason: "Fake key used only in test fixtures."
+[]

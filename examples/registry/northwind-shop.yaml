@@ -1,0 +1,21 @@
+# Fictional project for the offline demo. Every name, id and domain is invented.
+name: northwind-shop
+status: production
+description: "E-commerce storefront: static site, checkout API, order queue."
+repo: example-org/northwind-shop
+
+cloud:
+  aws_accounts:
+    - {id: "111122223333", region: eu-central-1}
+
+kill_switch: "terraform destroy in infra/ (empties the buckets first); then delete the Cognito pool export"
+
+cost:
+  expected_floor_monthly: 12.0
+  explanation: "Production shop: DynamoDB on-demand and CloudFront scale with orders. The floor is Cognito, Route 53 and the always-on API."
+
+monitor:
+  urls: ["https://shop.example.com"]
+  domains: ["example.com"]
+
+notes: ""

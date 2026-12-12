@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  launchd agent template for the daily Ephemeris run. Do not copy it by hand:
+  scripts/install_schedule.py fills in __REPO__ and __HOME__ and installs it.
+  Rename the label (here and in install_schedule.py / local_env.py) to your own
+  reverse domain if you like.
+-->
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.example.ephemeris</string>
+
+    <key>ProgramArguments</key>
+    <array>
+        <string>/bin/bash</string>
+        <string>__REPO__/scripts/scheduled_run.sh</string>
+    </array>
+
+    <!-- Every day at 08:30 local time. A Mac asleep at that moment runs the job on wake. -->
+    <key>StartCalendarInterval</key>
+    <dict>
+        <key>Hour</key>
+        <integer>8</integer>
+        <key>Minute</key>
+        <integer>30</integer>
+    </dict>
+
+    <key>StandardOutPath</key>
+    <string>__HOME__/Library/Logs/Ephemeris/launchd.out.log</string>
+    <key>StandardErrorPath</key>
+    <string>__HOME__/Library/Logs/Ephemeris/launchd.err.log</string>
+
+    <!-- launchd hands jobs a minimal PATH; Homebrew tools live here. -->
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>PATH</key>
+        <string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+    </dict>
+
+    <key>RunAtLoad</key>
+    <false/>
+</dict>
+</plist>

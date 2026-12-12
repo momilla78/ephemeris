@@ -1,0 +1,39 @@
+# "Useful links" section of the dashboard. Add a line here, it shows up at the next build.
+#
+# Each entry: label, when (when you need it), and url and/or command.
+# NEVER put a credential here (this file is committed): no Slack webhooks, no URL
+# with ?key= (Cost Ledger). The loader rejects both.
+
+- group: AWS
+  links:
+    - label: IAM Identity Center portal
+      url: https://example.awsapps.com/start
+      when: To open the console of an account.
+    - label: SSO login from a terminal
+      command: aws sso login --profile management
+      when: Session expired. One login covers every profile.
+
+- group: Costs
+  links:
+    - label: AWS Budgets
+      url: https://console.aws.amazon.com/costmanagement/home#/budgets
+      when: A budget alert email arrived.
+    - label: Google Cloud Billing
+      url: https://console.cloud.google.com/billing
+      when: Checking Google spend.
+    - label: Cost Ledger
+      when: >
+        Its address carries a key, so it does not live here: it is the same as
+        EPHEMERIS_LEDGER_SOURCE in .env, with the page in place of data.json.
+
+- group: Alerts
+  links:
+    - label: Slack apps and webhooks
+      url: https://api.slack.com/apps
+      when: Creating or revoking a webhook.
+
+- group: GitHub
+  links:
+    - label: Authorized applications
+      url: https://github.com/settings/applications
+      when: Revoking an access or a suspicious token.

@@ -1,0 +1,9 @@
+# Obvious placeholders that the public-copy check must let through. One exact
+# string per line. Never a real value: a real id or name is removed, not allowed.
+# Fictional AWS account ids of the offline demo (examples/):
+222233334444
+333344445555
+555566667777
+666677778888
+# Fake token in a test remote URL (tests/test_discovery.py): the host must be github.com there
+gho_x@github.com

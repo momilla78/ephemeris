@@ -1,0 +1,44 @@
+# --- Sensitive: never commit ---
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+*secret*
+*password*
+config/secrets.*
+credentials.json
+service-account*.json
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+
+# --- Ephemeris ---
+# latest.json is a working file, snapshots are the source of truth
+data/latest.json
+dist/
+
+# --- Terraform (infra/ledger) ---
+# terraform.tfvars carries dashboard_access_key: never commit it.
+*.tfvars
+!*.tfvars.example
+.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+infra/ledger/build/
+infra/ledger/backend.hcl
+
+# --- OS ---
+.DS_Store
+
+# Videos: they live on the website, not in this repository (size, and metadata such as
+# date, device and location)
+*.mp4
+*.webm
+*.mov
+*.m4v

@@ -1,0 +1,4 @@
+PyYAML>=6.0
+boto3>=1.34
+google-cloud-asset>=3.20
+google-cloud-bigquery>=3.17

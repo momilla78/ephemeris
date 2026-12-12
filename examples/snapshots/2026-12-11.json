@@ -1,0 +1,1762 @@
+{
+  "components": [
+    {
+      "account": "111122223333",
+      "id": "aws:111122223333:cloudfront:distribution/E2SHOPDEMO",
+      "is_orphan": false,
+      "monthly_cost": 0.0,
+      "project": "northwind-shop",
+      "provider": "aws",
+      "region": "",
+      "resource_id": "distribution/E2SHOPDEMO",
+      "service": "cloudfront",
+      "tags": {
+        "Environment": "prod",
+        "ManagedBy": "terraform",
+        "Owner": "platform-team",
+        "Project": "northwind-shop"
+      }
+    },
+    {
+      "account": "111122223333",
+      "id": "aws:111122223333:s3:northwind-shop-site",
+      "is_orphan": false,
+      "monthly_cost": 0.0,
+      "project": "northwind-shop",
+      "provider": "aws",
+      "region": "",
+      "resource_id": "northwind-shop-site",
+      "service": "s3",
+      "tags": {
+        "Environment": "prod",
+        "ManagedBy": "terraform",
+        "Owner": "platform-team",
+        "Project": "northwind-shop"
+      }
+    },
+    {
+      "account": "111122223333",
+      "id": "aws:111122223333:s3:northwind-shop-assets",
+      "is_orphan": false,
+      "monthly_cost": 0.0,
+      "project": "northwind-shop",
+      "provider": "aws",
+      "region": "",
+      "resource_id": "northwind-shop-assets",
+      "service": "s3",
+      "tags": {
+        "Environment": "prod",
+        "ManagedBy": "terraform",
+        "Owner": "platform-team",
+        "Project": "northwind-shop"
+      }
+    },
+    {
+      "account": "111122223333",
+      "id": "aws:111122223333:apigateway:/restapis/shopapi",
+      "is_orphan": false,
+      "monthly_cost": 0.0,
+      "project": "northwind-shop",
+      "provider": "aws",
+      "region": "eu-central-1",
+      "resource_id": "/restapis/shopapi",
+      "service": "apigateway",
+      "tags": {
+        "Environment": "prod",
+        "ManagedBy": "terraform",
+        "Owner": "platform-team",
+        "Project": "northwind-shop"
+      }
+    },
+    {
+      "account": "111122223333",
+      "id": "aws:111122223333:lambda:function:checkout",
+      "is_orphan": false,
+      "monthly_cost": 0.0,
+      "project": "northwind-shop",
+      "provider": "aws",
+      "region": "eu-central-1",
+      "resource_id": "function:checkout",
+      "service": "lambda",
+      "tags": {
+        "Environment": "prod",
+        "ManagedBy": "terraform",
+        "Owner": "platform-team",
+        "Project": "northwind-shop"
+      }
+    },
+    {
+      "account": "111122223333",
+      "id": "aws:111122223333:lambda:function:orders-worker",
+      "is_orphan": false,
+      "monthly_cost": 0.0,
+      "project": "northwind-shop",
+      "provider": "aws",
+      "region": "eu-central-1",
+      "resource_id": "function:orders-worker",
+      "service": "lambda",
+      "tags": {
+        "Environment": "prod",
+        "ManagedBy": "terraform",
+        "Owner": "platform-team",
+        "Project": "northwind-shop"
+      }
+    },
+    {
+      "account": "111122223333",
+      "id": "aws:111122223333:lambda:function:image-resize",
+      "is_orphan": false,
+      "monthly_cost": 0.0,
+      "project": "northwind-shop",
+      "provider": "aws",
+      "region": "eu-central-1",
+      "resource_id": "function:image-resize",
+      "service": "lambda",
+      "tags": {
+        "Environment": "prod",
+        "ManagedBy": "terraform",
+        "Owner": "platform-team",
+        "Project": "northwind-shop"
+      }
+    },
+    {
+      "account": "111122223333",
+      "id": "aws:111122223333:dynamodb:table/orders",
+      "is_orphan": false,
+      "monthly_cost": 0.0,
+      "project": "northwind-shop",
+      "provider": "aws",
+      "region": "eu-central-1",
+      "resource_id": "table/orders",
+      "service": "dynamodb",
+      "tags": {
+        "Environment": "prod",
+        "ManagedBy": "terraform",
+        "Owner": "platform-team",
+        "Project": "northwind-shop"
+      }
+    },
+    {
+      "account": "111122223333",
+      "id": "aws:111122223333:dynamodb:table/carts",
+      "is_orphan": false,
+      "monthly_cost": 0.0,
+      "project": "northwind-shop",
+      "provider": "aws",
+      "region": "eu-central-1",
+      "resource_id": "table/carts",
+      "service": "dynamodb",
+      "tags": {
+        "Environment": "prod",
+        "ManagedBy": "terraform",
+        "Owner": "platform-team",
+        "Project": "northwind-shop"
+      }
+    },
+    {
+      "account": "111122223333",
+      "id": "aws:111122223333:cognito-idp:userpool/shop-customers",
+      "is_orphan": false,
+      "monthly_cost": 0.0,
+      "project": "northwind-shop",
+      "provider": "aws",
+      "region": "eu-central-1",
+      "resource_id": "userpool/shop-customers",
+      "service": "cognito-idp",
+      "tags": {
+        "Environment": "prod",
+        "ManagedBy": "terraform",
+        "Owner": "platform-team",
+        "Project": "northwind-shop"
+      }
+    },
+    {
+      "account": "111122223333",
+      "id": "aws:111122223333:sqs:orders-queue",
+      "is_orphan": false,
+      "monthly_cost": 0.0,
+      "project": "northwind-shop",
+      "provider": "aws",
+      "region": "eu-central-1",
+      "resource_id": "orders-queue",
+      "service": "sqs",
+      "tags": {
+        "Environment": "prod",
+        "ManagedBy": "terraform",
+        "Owner": "platform-team",
+        "Project": "northwind-shop"
+      }
+    },
+    {
+      "account": "111122223333",
+      "id": "aws:111122223333:sqs:orders-dlq",
+      "is_orphan": false,
+      "monthly_cost": 0.0,
+      "project": "northwind-shop",
+      "provider": "aws",
+      "region": "eu-central-1",
+      "resource_id": "orders-dlq",
+      "service": "sqs",
+      "tags": {
+        "Environment": "prod",
+        "ManagedBy": "terraform",
+        "Owner": "platform-team",
+        "Project": "northwind-shop"
+      }
+    },
+    {
+      "account": "111122223333",
+      "id": "aws:111122223333:ses:identity/example.com",
+      "is_orphan": false,
+      "monthly_cost": 0.0,
+      "project": "northwind-shop",
+      "provider": "aws",
+      "region": "eu-central-1",
+      "resource_id": "identity/example.com",
+      "service": "ses",
+      "tags": {
+        "Environment": "prod",
+        "ManagedBy": "terraform",
+        "Owner": "platform-team",
+        "Project": "northwind-shop"
+      }
+    },
+    {
+      "account": "111122223333",
+      "id": "aws:111122223333:route53:hostedzone/ZSHOPDEMO",
+      "is_orphan": false,
+      "monthly_cost": 0.0,
+      "project": "northwind-shop",
+      "provider": "aws",
+      "region": "",
+      "resource_id": "hostedzone/ZSHOPDEMO",
+      "service": "route53",
+      "tags": {
+        "Environment": "prod",
+        "ManagedBy": "terraform",
+        "Owner": "platform-team",
+        "Project": "northwind-shop"
+      }
+    },
+    {
+      "account": "222233334444",
+      "id": "aws:222233334444:events:rule/nightly-ingest",
+      "is_orphan": false,
+      "monthly_cost": 0.0,
+      "project": "atlas-ingest",
+      "provider": "aws",
+      "region": "eu-west-1",
+      "resource_id": "rule/nightly-ingest",
+      "service": "events",
+      "tags": {
+        "Environment": "prod",
+        "ManagedBy": "terraform",
+        "Owner": "platform-team",
+        "Project": "atlas-ingest"
+      }
+    },
+    {
+      "account": "222233334444",
+      "id": "aws:222233334444:states:stateMachine:ingest",
+      "is_orphan": false,
+      "monthly_cost": 0.0,
+      "project": "atlas-ingest",
+      "provider": "aws",
+      "region": "eu-west-1",
+      "resource_id": "stateMachine:ingest",
+      "service": "states",
+      "tags": {
+        "Environment": "prod",
+        "ManagedBy": "terraform",
+        "Owner": "platform-team",
+        "Project": "atlas-ingest"
+      }
+    },
+    {
+      "account": "222233334444",
+      "id": "aws:222233334444:glue:job/normalize",
+      "is_orphan": false,
+      "monthly_cost": 0.0,
+      "project": "atlas-ingest",
+      "provider": "aws",
+      "region": "eu-west-1",
+      "resource_id": "job/normalize",
+      "service": "glue",
+      "tags": {
+        "Environment": "prod",
+        "ManagedBy": "terraform",
+        "Owner": "platform-team",
+        "Project": "atlas-ingest"
+      }
+    },
+    {
+      "account": "222233334444",
+      "id": "aws:222233334444:glue:crawler/raw-zone",
+      "is_orphan": false,
+      "monthly_cost": 0.0,
+      "project": "atlas-ingest",
+      "provider": "aws",
+      "region": "eu-west-1",
+      "resource_id": "crawler/raw-zone",
+      "service": "glue",
+      "tags": {
+        "Environment": "prod",
+        "ManagedBy": "terraform",
+        "Owner": "platform-team",
+        "Project": "atlas-ingest"
+      }
+    },
+    {
+      "account": "222233334444",
+      "id": "aws:222233334444:s3:atlas-raw-zone",
+      "is_orphan": false,
+      "monthly_cost": 0.0,
+      "project": "atlas-ingest",
+      "provider": "aws",
+      "region": "",
+      "resource_id": "atlas-raw-zone",
+      "service": "s3",
+      "tags": {
+        "Environment": "prod",
+        "ManagedBy": "terraform",
+        "Owner": "platform-team",
+        "Project": "atlas-ingest"
+      }
+    },
+    {
+      "account": "222233334444",
+      "id": "aws:222233334444:s3:atlas-curated-zone",
+      "is_orphan": false,
+      "monthly_cost": 0.0,
+      "project": "atlas-ingest",
+      "provider": "aws",
+      "region": "",
+      "resource_id": "atlas-curated-zone",
+      "service": "s3",
+      "tags": {
+        "Environment": "prod",
+        "ManagedBy": "terraform",
+        "Owner": "platform-team",
+        "Project": "atlas-ingest"
+      }
+    },
+    {
+      "account": "222233334444",
+      "id": "aws:222233334444:athena:workgroup/analytics",
+      "is_orphan": false,
+      "monthly_cost": 0.0,
+      "project": "atlas-ingest",
+      "provider": "aws",
+      "region": "eu-west-1",
+      "resource_id": "workgroup/analytics",
+      "service": "athena",
+      "tags": {
+        "Environment": "prod",
+        "ManagedBy": "terraform",
+        "Owner": "platform-team",
+        "Project": "atlas-ingest"
+      }
+    },
+    {
+      "account": "333344445555",
+      "id": "aws:333344445555:lambda:function:chat-handler",
+      "is_orphan": false,
+      "monthly_cost": 0.0,
+      "project": "pocket-chat",
+      "provider": "aws",
+      "region": "us-east-1",
+      "resource_id": "function:chat-handler",
+      "service": "lambda",
+      "tags": {
+        "Environment": "prod",
+        "ManagedBy": "terraform",
+        "Owner": "platform-team",
+        "Project": "pocket-chat"
+      }
+    },
+    {
+      "account": "333344445555",
+      "id": "aws:333344445555:lambda:function:history-export",
+      "is_orphan": false,
+      "monthly_cost": 0.0,
+      "project": "pocket-chat",
+      "provider": "aws",
+      "region": "us-east-1",
+      "resource_id": "function:history-export",
+      "service": "lambda",
+      "tags": {}
+    },
+    {
+      "account": "333344445555",
+      "id": "aws:333344445555:apigateway:/restapis/chatapi",
+      "is_orphan": false,
+      "monthly_cost": 0.0,
+      "project": "pocket-chat",
+      "provider": "aws",
+      "region": "us-east-1",
+      "resource_id": "/restapis/chatapi",
+      "service": "apigateway",
+      "tags": {
+        "Environment": "prod",
+        "ManagedBy": "terraform",
+        "Owner": "platform-team",
+        "Project": "pocket-chat"
+      }
+    },
+    {
+      "account": "333344445555",
+      "id": "aws:333344445555:dynamodb:table/conversations",
+      "is_orphan": false,
+      "monthly_cost": 0.0,
+      "project": "pocket-chat",
+      "provider": "aws",
+      "region": "us-east-1",
+      "resource_id": "table/conversations",
+      "service": "dynamodb",
+      "tags": {
+        "Environment": "prod",
+        "ManagedBy": "terraform",
+        "Owner": "platform-team",
+        "Project": "pocket-chat"
+      }
+    },
+    {
+      "account": "333344445555",
+      "id": "aws:333344445555:bedrock:guardrail/chat-guard",
+      "is_orphan": false,
+      "monthly_cost": 0.0,
+      "project": "pocket-chat",
+      "provider": "aws",
+      "region": "us-east-1",
+      "resource_id": "guardrail/chat-guard",
+      "service": "bedrock",
+      "tags": {
+        "Environment": "prod",
+        "ManagedBy": "terraform",
+        "Owner": "platform-team",
+        "Project": "pocket-chat"
+      }
+    },
+    {
+      "account": "333344445555",
+      "id": "aws:333344445555:logs:log-group:/aws/lambda/chat-handler",
+      "is_orphan": false,
+      "monthly_cost": 0.0,
+      "project": "pocket-chat",
+      "provider": "aws",
+      "region": "us-east-1",
+      "resource_id": "log-group:/aws/lambda/chat-handler",
+      "service": "logs",
+      "tags": {}
+    },
+    {
+      "account": "555566667777",
+      "id": "aws:555566667777:ec2:instance/i-0harborvpn",
+      "is_orphan": false,
+      "monthly_cost": 0.0,
+      "project": "harbor-vpn",
+      "provider": "aws",
+      "region": "eu-south-1",
+      "resource_id": "instance/i-0harborvpn",
+      "service": "ec2",
+      "tags": {
+        "Environment": "prod",
+        "ManagedBy": "terraform",
+        "Owner": "platform-team",
+        "Project": "harbor-vpn"
+      }
+    },
+    {
+      "account": "555566667777",
+      "id": "aws:555566667777:ec2:volume/vol-0harborroot",
+      "is_orphan": false,
+      "monthly_cost": 0.0,
+      "project": "harbor-vpn",
+      "provider": "aws",
+      "region": "eu-south-1",
+      "resource_id": "volume/vol-0harborroot",
+      "service": "ec2",
+      "tags": {
+        "Environment": "prod",
+        "ManagedBy": "terraform",
+        "Owner": "platform-team",
+        "Project": "harbor-vpn"
+      }
+    },
+    {
+      "account": "555566667777",
+      "id": "aws:555566667777:ec2:elastic-ip/eipalloc-0harbor",
+      "is_orphan": false,
+      "monthly_cost": 0.0,
+      "project": "harbor-vpn",
+      "provider": "aws",
+      "region": "eu-south-1",
+      "resource_id": "elastic-ip/eipalloc-0harbor",
+      "service": "ec2",
+      "tags": {
+        "Environment": "prod",
+        "ManagedBy": "terraform",
+        "Owner": "platform-team",
+        "Project": "harbor-vpn"
+      }
+    },
+    {
+      "account": "555566667777",
+      "id": "aws:555566667777:ec2:security-group/sg-0harbor",
+      "is_orphan": false,
+      "monthly_cost": 0.0,
+      "project": "harbor-vpn",
+      "provider": "aws",
+      "region": "eu-south-1",
+      "resource_id": "security-group/sg-0harbor",
+      "service": "ec2",
+      "tags": {
+        "Environment": "prod",
+        "ManagedBy": "terraform",
+        "Owner": "platform-team",
+        "Project": "harbor-vpn"
+      }
+    },
+    {
+      "account": "666677778888",
+      "id": "aws:666677778888:s3:quiz-night-uploads",
+      "is_orphan": false,
+      "monthly_cost": 0.0,
+      "project": "quiz-night",
+      "provider": "aws",
+      "region": "",
+      "resource_id": "quiz-night-uploads",
+      "service": "s3",
+      "tags": {
+        "Environment": "prod",
+        "ManagedBy": "terraform",
+        "Owner": "platform-team",
+        "Project": "quiz-night"
+      }
+    },
+    {
+      "account": "666677778888",
+      "id": "aws:666677778888:rds:snapshot:quiz-final",
+      "is_orphan": false,
+      "monthly_cost": 0.0,
+      "project": "quiz-night",
+      "provider": "aws",
+      "region": "eu-central-1",
+      "resource_id": "snapshot:quiz-final",
+      "service": "rds",
+      "tags": {
+        "Environment": "prod",
+        "ManagedBy": "terraform",
+        "Owner": "platform-team",
+        "Project": "quiz-night"
+      }
+    },
+    {
+      "account": "666677778888",
+      "id": "aws:666677778888:lambda:function:scorer",
+      "is_orphan": false,
+      "monthly_cost": 0.0,
+      "project": "quiz-night",
+      "provider": "aws",
+      "region": "eu-central-1",
+      "resource_id": "function:scorer",
+      "service": "lambda",
+      "tags": {
+        "Environment": "prod",
+        "ManagedBy": "terraform",
+        "Owner": "platform-team",
+        "Project": "quiz-night"
+      }
+    },
+    {
+      "account": "lumen-notes-prod",
+      "id": "gcp:lumen-notes-prod:run:lumen-api",
+      "is_orphan": false,
+      "monthly_cost": 0.0,
+      "project": "lumen-notes",
+      "provider": "gcp",
+      "region": "europe-west1",
+      "resource_id": "lumen-api",
+      "service": "run",
+      "tags": {
+        "assetType": "run"
+      }
+    },
+    {
+      "account": "lumen-notes-prod",
+      "id": "gcp:lumen-notes-prod:run:lumen-sync-worker",
+      "is_orphan": false,
+      "monthly_cost": 0.0,
+      "project": "lumen-notes",
+      "provider": "gcp",
+      "region": "europe-west1",
+      "resource_id": "lumen-sync-worker",
+      "service": "run",
+      "tags": {
+        "assetType": "run"
+      }
+    },
+    {
+      "account": "lumen-notes-prod",
+      "id": "gcp:lumen-notes-prod:firestore:(default)",
+      "is_orphan": false,
+      "monthly_cost": 0.0,
+      "project": "lumen-notes",
+      "provider": "gcp",
+      "region": "europe-west1",
+      "resource_id": "(default)",
+      "service": "firestore",
+      "tags": {
+        "assetType": "firestore"
+      }
+    },
+    {
+      "account": "lumen-notes-prod",
+      "id": "gcp:lumen-notes-prod:storage:lumen-notes-attachments",
+      "is_orphan": false,
+      "monthly_cost": 0.0,
+      "project": "lumen-notes",
+      "provider": "gcp",
+      "region": "europe-west1",
+      "resource_id": "lumen-notes-attachments",
+      "service": "storage",
+      "tags": {
+        "assetType": "storage"
+      }
+    },
+    {
+      "account": "lumen-notes-prod",
+      "id": "gcp:lumen-notes-prod:storage:lumen-notes-backups",
+      "is_orphan": false,
+      "monthly_cost": 0.0,
+      "project": "lumen-notes",
+      "provider": "gcp",
+      "region": "europe-west1",
+      "resource_id": "lumen-notes-backups",
+      "service": "storage",
+      "tags": {
+        "assetType": "storage"
+      }
+    },
+    {
+      "account": "lumen-notes-prod",
+      "id": "gcp:lumen-notes-prod:pubsub:note-changes",
+      "is_orphan": false,
+      "monthly_cost": 0.0,
+      "project": "lumen-notes",
+      "provider": "gcp",
+      "region": "europe-west1",
+      "resource_id": "note-changes",
+      "service": "pubsub",
+      "tags": {
+        "assetType": "pubsub"
+      }
+    },
+    {
+      "account": "lumen-notes-prod",
+      "id": "gcp:lumen-notes-prod:pubsub:note-changes-sub",
+      "is_orphan": false,
+      "monthly_cost": 0.0,
+      "project": "lumen-notes",
+      "provider": "gcp",
+      "region": "europe-west1",
+      "resource_id": "note-changes-sub",
+      "service": "pubsub",
+      "tags": {
+        "assetType": "pubsub"
+      }
+    },
+    {
+      "account": "lumen-notes-prod",
+      "id": "gcp:lumen-notes-prod:secretmanager:lumen-api-config",
+      "is_orphan": false,
+      "monthly_cost": 0.0,
+      "project": "lumen-notes",
+      "provider": "gcp",
+      "region": "europe-west1",
+      "resource_id": "lumen-api-config",
+      "service": "secretmanager",
+      "tags": {
+        "assetType": "secretmanager"
+      }
+    },
+    {
+      "account": "444455556666",
+      "id": "aws:444455556666:ec2:instance/i-0sidequest",
+      "is_orphan": true,
+      "monthly_cost": 0.0,
+      "project": null,
+      "provider": "aws",
+      "region": "us-west-2",
+      "resource_id": "instance/i-0sidequest",
+      "service": "ec2",
+      "tags": {}
+    },
+    {
+      "account": "444455556666",
+      "id": "aws:444455556666:ec2:volume/vol-0sidequest",
+      "is_orphan": true,
+      "monthly_cost": 0.0,
+      "project": null,
+      "provider": "aws",
+      "region": "us-west-2",
+      "resource_id": "volume/vol-0sidequest",
+      "service": "ec2",
+      "tags": {}
+    }
+  ],
+  "costs": [
+    {
+      "account": "111122223333",
+      "amount": 1.49,
+      "month": "2026-12",
+      "project": "northwind-shop",
+      "provider": "aws",
+      "service": "Amazon CloudFront"
+    },
+    {
+      "account": "111122223333",
+      "amount": 0.75,
+      "month": "2026-12",
+      "project": "northwind-shop",
+      "provider": "aws",
+      "service": "Amazon Simple Storage Service"
+    },
+    {
+      "account": "111122223333",
+      "amount": 2.06,
+      "month": "2026-12",
+      "project": "northwind-shop",
+      "provider": "aws",
+      "service": "Amazon API Gateway"
+    },
+    {
+      "account": "111122223333",
+      "amount": 0.92,
+      "month": "2026-12",
+      "project": "northwind-shop",
+      "provider": "aws",
+      "service": "AWS Lambda"
+    },
+    {
+      "account": "111122223333",
+      "amount": 3.16,
+      "month": "2026-12",
+      "project": "northwind-shop",
+      "provider": "aws",
+      "service": "Amazon DynamoDB"
+    },
+    {
+      "account": "111122223333",
+      "amount": 0.35,
+      "month": "2026-12",
+      "project": "northwind-shop",
+      "provider": "aws",
+      "service": "Amazon Cognito"
+    },
+    {
+      "account": "111122223333",
+      "amount": 0.14,
+      "month": "2026-12",
+      "project": "northwind-shop",
+      "provider": "aws",
+      "service": "Amazon Simple Queue Service"
+    },
+    {
+      "account": "111122223333",
+      "amount": 0.43,
+      "month": "2026-12",
+      "project": "northwind-shop",
+      "provider": "aws",
+      "service": "Amazon Simple Email Service"
+    },
+    {
+      "account": "111122223333",
+      "amount": 0.53,
+      "month": "2026-12",
+      "project": "northwind-shop",
+      "provider": "aws",
+      "service": "Amazon Route 53"
+    },
+    {
+      "account": "222233334444",
+      "amount": 30.37,
+      "month": "2026-12",
+      "project": "atlas-ingest",
+      "provider": "aws",
+      "service": "AWS Glue"
+    },
+    {
+      "account": "222233334444",
+      "amount": 0.85,
+      "month": "2026-12",
+      "project": "atlas-ingest",
+      "provider": "aws",
+      "service": "Amazon Athena"
+    },
+    {
+      "account": "222233334444",
+      "amount": 1.1,
+      "month": "2026-12",
+      "project": "atlas-ingest",
+      "provider": "aws",
+      "service": "Amazon Simple Storage Service"
+    },
+    {
+      "account": "222233334444",
+      "amount": 0.32,
+      "month": "2026-12",
+      "project": "atlas-ingest",
+      "provider": "aws",
+      "service": "AWS Step Functions"
+    },
+    {
+      "account": "222233334444",
+      "amount": 0.04,
+      "month": "2026-12",
+      "project": "atlas-ingest",
+      "provider": "aws",
+      "service": "Amazon EventBridge"
+    },
+    {
+      "account": "333344445555",
+      "amount": 2.66,
+      "month": "2026-12",
+      "project": "pocket-chat",
+      "provider": "aws",
+      "service": "Amazon Bedrock"
+    },
+    {
+      "account": "333344445555",
+      "amount": 0.28,
+      "month": "2026-12",
+      "project": "pocket-chat",
+      "provider": "aws",
+      "service": "AWS Lambda"
+    },
+    {
+      "account": "333344445555",
+      "amount": 0.21,
+      "month": "2026-12",
+      "project": "pocket-chat",
+      "provider": "aws",
+      "service": "Amazon API Gateway"
+    },
+    {
+      "account": "333344445555",
+      "amount": 0.18,
+      "month": "2026-12",
+      "project": "pocket-chat",
+      "provider": "aws",
+      "service": "Amazon DynamoDB"
+    },
+    {
+      "account": "555566667777",
+      "amount": 0.67,
+      "month": "2026-12",
+      "project": "harbor-vpn",
+      "provider": "aws",
+      "service": "EC2 - Other"
+    },
+    {
+      "account": "555566667777",
+      "amount": 1.3,
+      "month": "2026-12",
+      "project": "harbor-vpn",
+      "provider": "aws",
+      "service": "Amazon Virtual Private Cloud"
+    },
+    {
+      "account": "666677778888",
+      "amount": 0.46,
+      "month": "2026-12",
+      "project": "quiz-night",
+      "provider": "aws",
+      "service": "Amazon Simple Storage Service"
+    },
+    {
+      "account": "666677778888",
+      "amount": 0.99,
+      "month": "2026-12",
+      "project": "quiz-night",
+      "provider": "aws",
+      "service": "Amazon Relational Database Service"
+    },
+    {
+      "account": "444455556666",
+      "amount": 5.39,
+      "month": "2026-12",
+      "project": null,
+      "provider": "aws",
+      "service": "Amazon Elastic Compute Cloud - Compute"
+    },
+    {
+      "account": "444455556666",
+      "amount": 0.57,
+      "month": "2026-12",
+      "project": null,
+      "provider": "aws",
+      "service": "EC2 - Other"
+    },
+    {
+      "account": "111122223333",
+      "amount": 4.2,
+      "month": "2026-11",
+      "project": "northwind-shop",
+      "provider": "aws",
+      "service": "Amazon CloudFront"
+    },
+    {
+      "account": "111122223333",
+      "amount": 2.1,
+      "month": "2026-11",
+      "project": "northwind-shop",
+      "provider": "aws",
+      "service": "Amazon Simple Storage Service"
+    },
+    {
+      "account": "111122223333",
+      "amount": 5.8,
+      "month": "2026-11",
+      "project": "northwind-shop",
+      "provider": "aws",
+      "service": "Amazon API Gateway"
+    },
+    {
+      "account": "111122223333",
+      "amount": 2.6,
+      "month": "2026-11",
+      "project": "northwind-shop",
+      "provider": "aws",
+      "service": "AWS Lambda"
+    },
+    {
+      "account": "111122223333",
+      "amount": 8.9,
+      "month": "2026-11",
+      "project": "northwind-shop",
+      "provider": "aws",
+      "service": "Amazon DynamoDB"
+    },
+    {
+      "account": "111122223333",
+      "amount": 1.0,
+      "month": "2026-11",
+      "project": "northwind-shop",
+      "provider": "aws",
+      "service": "Amazon Cognito"
+    },
+    {
+      "account": "111122223333",
+      "amount": 0.4,
+      "month": "2026-11",
+      "project": "northwind-shop",
+      "provider": "aws",
+      "service": "Amazon Simple Queue Service"
+    },
+    {
+      "account": "111122223333",
+      "amount": 1.2,
+      "month": "2026-11",
+      "project": "northwind-shop",
+      "provider": "aws",
+      "service": "Amazon Simple Email Service"
+    },
+    {
+      "account": "111122223333",
+      "amount": 1.5,
+      "month": "2026-11",
+      "project": "northwind-shop",
+      "provider": "aws",
+      "service": "Amazon Route 53"
+    },
+    {
+      "account": "222233334444",
+      "amount": 9.5,
+      "month": "2026-11",
+      "project": "atlas-ingest",
+      "provider": "aws",
+      "service": "AWS Glue"
+    },
+    {
+      "account": "222233334444",
+      "amount": 2.4,
+      "month": "2026-11",
+      "project": "atlas-ingest",
+      "provider": "aws",
+      "service": "Amazon Athena"
+    },
+    {
+      "account": "222233334444",
+      "amount": 3.1,
+      "month": "2026-11",
+      "project": "atlas-ingest",
+      "provider": "aws",
+      "service": "Amazon Simple Storage Service"
+    },
+    {
+      "account": "222233334444",
+      "amount": 0.9,
+      "month": "2026-11",
+      "project": "atlas-ingest",
+      "provider": "aws",
+      "service": "AWS Step Functions"
+    },
+    {
+      "account": "222233334444",
+      "amount": 0.1,
+      "month": "2026-11",
+      "project": "atlas-ingest",
+      "provider": "aws",
+      "service": "Amazon EventBridge"
+    },
+    {
+      "account": "333344445555",
+      "amount": 7.5,
+      "month": "2026-11",
+      "project": "pocket-chat",
+      "provider": "aws",
+      "service": "Amazon Bedrock"
+    },
+    {
+      "account": "333344445555",
+      "amount": 0.8,
+      "month": "2026-11",
+      "project": "pocket-chat",
+      "provider": "aws",
+      "service": "AWS Lambda"
+    },
+    {
+      "account": "333344445555",
+      "amount": 0.6,
+      "month": "2026-11",
+      "project": "pocket-chat",
+      "provider": "aws",
+      "service": "Amazon API Gateway"
+    },
+    {
+      "account": "333344445555",
+      "amount": 0.5,
+      "month": "2026-11",
+      "project": "pocket-chat",
+      "provider": "aws",
+      "service": "Amazon DynamoDB"
+    },
+    {
+      "account": "555566667777",
+      "amount": 1.9,
+      "month": "2026-11",
+      "project": "harbor-vpn",
+      "provider": "aws",
+      "service": "EC2 - Other"
+    },
+    {
+      "account": "555566667777",
+      "amount": 3.65,
+      "month": "2026-11",
+      "project": "harbor-vpn",
+      "provider": "aws",
+      "service": "Amazon Virtual Private Cloud"
+    },
+    {
+      "account": "666677778888",
+      "amount": 1.3,
+      "month": "2026-11",
+      "project": "quiz-night",
+      "provider": "aws",
+      "service": "Amazon Simple Storage Service"
+    },
+    {
+      "account": "666677778888",
+      "amount": 2.8,
+      "month": "2026-11",
+      "project": "quiz-night",
+      "provider": "aws",
+      "service": "Amazon Relational Database Service"
+    },
+    {
+      "account": "444455556666",
+      "amount": 5.57,
+      "month": "2026-11",
+      "project": null,
+      "provider": "aws",
+      "service": "Amazon Elastic Compute Cloud - Compute"
+    },
+    {
+      "account": "444455556666",
+      "amount": 0.59,
+      "month": "2026-11",
+      "project": null,
+      "provider": "aws",
+      "service": "EC2 - Other"
+    },
+    {
+      "account": "111122223333",
+      "amount": 4.2,
+      "month": "2026-10",
+      "project": "northwind-shop",
+      "provider": "aws",
+      "service": "Amazon CloudFront"
+    },
+    {
+      "account": "111122223333",
+      "amount": 2.1,
+      "month": "2026-10",
+      "project": "northwind-shop",
+      "provider": "aws",
+      "service": "Amazon Simple Storage Service"
+    },
+    {
+      "account": "111122223333",
+      "amount": 5.8,
+      "month": "2026-10",
+      "project": "northwind-shop",
+      "provider": "aws",
+      "service": "Amazon API Gateway"
+    },
+    {
+      "account": "111122223333",
+      "amount": 2.6,
+      "month": "2026-10",
+      "project": "northwind-shop",
+      "provider": "aws",
+      "service": "AWS Lambda"
+    },
+    {
+      "account": "111122223333",
+      "amount": 8.9,
+      "month": "2026-10",
+      "project": "northwind-shop",
+      "provider": "aws",
+      "service": "Amazon DynamoDB"
+    },
+    {
+      "account": "111122223333",
+      "amount": 1.0,
+      "month": "2026-10",
+      "project": "northwind-shop",
+      "provider": "aws",
+      "service": "Amazon Cognito"
+    },
+    {
+      "account": "111122223333",
+      "amount": 0.4,
+      "month": "2026-10",
+      "project": "northwind-shop",
+      "provider": "aws",
+      "service": "Amazon Simple Queue Service"
+    },
+    {
+      "account": "111122223333",
+      "amount": 1.2,
+      "month": "2026-10",
+      "project": "northwind-shop",
+      "provider": "aws",
+      "service": "Amazon Simple Email Service"
+    },
+    {
+      "account": "111122223333",
+      "amount": 1.5,
+      "month": "2026-10",
+      "project": "northwind-shop",
+      "provider": "aws",
+      "service": "Amazon Route 53"
+    },
+    {
+      "account": "222233334444",
+      "amount": 9.5,
+      "month": "2026-10",
+      "project": "atlas-ingest",
+      "provider": "aws",
+      "service": "AWS Glue"
+    },
+    {
+      "account": "222233334444",
+      "amount": 2.4,
+      "month": "2026-10",
+      "project": "atlas-ingest",
+      "provider": "aws",
+      "service": "Amazon Athena"
+    },
+    {
+      "account": "222233334444",
+      "amount": 3.1,
+      "month": "2026-10",
+      "project": "atlas-ingest",
+      "provider": "aws",
+      "service": "Amazon Simple Storage Service"
+    },
+    {
+      "account": "222233334444",
+      "amount": 0.9,
+      "month": "2026-10",
+      "project": "atlas-ingest",
+      "provider": "aws",
+      "service": "AWS Step Functions"
+    },
+    {
+      "account": "222233334444",
+      "amount": 0.1,
+      "month": "2026-10",
+      "project": "atlas-ingest",
+      "provider": "aws",
+      "service": "Amazon EventBridge"
+    },
+    {
+      "account": "333344445555",
+      "amount": 7.5,
+      "month": "2026-10",
+      "project": "pocket-chat",
+      "provider": "aws",
+      "service": "Amazon Bedrock"
+    },
+    {
+      "account": "333344445555",
+      "amount": 0.8,
+      "month": "2026-10",
+      "project": "pocket-chat",
+      "provider": "aws",
+      "service": "AWS Lambda"
+    },
+    {
+      "account": "333344445555",
+      "amount": 0.6,
+      "month": "2026-10",
+      "project": "pocket-chat",
+      "provider": "aws",
+      "service": "Amazon API Gateway"
+    },
+    {
+      "account": "333344445555",
+      "amount": 0.5,
+      "month": "2026-10",
+      "project": "pocket-chat",
+      "provider": "aws",
+      "service": "Amazon DynamoDB"
+    },
+    {
+      "account": "555566667777",
+      "amount": 1.9,
+      "month": "2026-10",
+      "project": "harbor-vpn",
+      "provider": "aws",
+      "service": "EC2 - Other"
+    },
+    {
+      "account": "555566667777",
+      "amount": 3.65,
+      "month": "2026-10",
+      "project": "harbor-vpn",
+      "provider": "aws",
+      "service": "Amazon Virtual Private Cloud"
+    },
+    {
+      "account": "666677778888",
+      "amount": 1.3,
+      "month": "2026-10",
+      "project": "quiz-night",
+      "provider": "aws",
+      "service": "Amazon Simple Storage Service"
+    },
+    {
+      "account": "666677778888",
+      "amount": 2.8,
+      "month": "2026-10",
+      "project": "quiz-night",
+      "provider": "aws",
+      "service": "Amazon Relational Database Service"
+    }
+  ],
+  "current_month": "2026-12",
+  "date": "2026-12-11",
+  "errors": [],
+  "generated_at": "2026-12-11T07:30:00+00:00",
+  "projects": [
+    {
+      "cloud": {
+        "aws_accounts": [
+          {
+            "id": "222233334444",
+            "region": "eu-west-1"
+          }
+        ]
+      },
+      "cost": {
+        "expected_floor_monthly": null,
+        "explanation": ""
+      },
+      "description": "Data pipeline: EventBridge triggers Step Functions, Glue jobs land Parquet in S3, Athena on top.",
+      "kill_switch": "terraform destroy; the raw bucket has versioning, empty it with the lifecycle rule first",
+      "last_push_days": 1,
+      "name": "atlas-ingest",
+      "notes": "",
+      "readme": {
+        "max": 140,
+        "missing": [
+          "Describes the project",
+          "Explains how to run it",
+          "Dependencies / setup",
+          "Configuration",
+          "Deployment / infrastructure",
+          "Architecture",
+          "Testing",
+          "Known limits / TODO",
+          "Changelog / versioning",
+          ".env.example missing"
+        ],
+        "passing": false,
+        "score": 30
+      },
+      "repo": "example-org/atlas-ingest",
+      "repo_url": "https://github.com/example-org/atlas-ingest",
+      "status": "active"
+    },
+    {
+      "cloud": {
+        "aws_accounts": [
+          {
+            "id": "555566667777",
+            "region": "eu-south-1"
+          }
+        ]
+      },
+      "cost": {
+        "expected_floor_monthly": 7.0,
+        "explanation": "Kept on purpose: the Elastic IP and the root volume stay allocated so clients keep one endpoint."
+      },
+      "description": "On-demand WireGuard VPN: the instance starts when needed, the address survives a stop.",
+      "kill_switch": "aws ec2 release-address --allocation-id <eip>; terraform destroy",
+      "last_push_days": 140,
+      "name": "harbor-vpn",
+      "notes": "",
+      "readme": {
+        "max": 140,
+        "missing": [],
+        "passing": true,
+        "score": 140
+      },
+      "repo": "example-org/harbor-vpn",
+      "repo_url": "https://github.com/example-org/harbor-vpn",
+      "status": "dormant"
+    },
+    {
+      "cloud": {
+        "gcp_projects": [
+          "lumen-notes-prod"
+        ]
+      },
+      "cost": {
+        "expected_floor_monthly": null,
+        "explanation": "Scales to zero; Firestore storage is the only fixed cost."
+      },
+      "description": "Note-taking app on Google Cloud: Cloud Run API, Firestore, Pub/Sub sync.",
+      "kill_switch": "gcloud run services delete lumen-api; then shut down the GCP project",
+      "last_push_days": 6,
+      "monitor": {
+        "urls": [
+          "https://notes.example.org"
+        ]
+      },
+      "name": "lumen-notes",
+      "notes": "",
+      "readme": {
+        "max": 140,
+        "missing": [],
+        "passing": true,
+        "score": 140
+      },
+      "repo": "example-org/lumen-notes",
+      "repo_url": "https://github.com/example-org/lumen-notes",
+      "status": "production"
+    },
+    {
+      "cloud": {
+        "aws_accounts": [
+          {
+            "id": "111122223333",
+            "region": "eu-central-1"
+          }
+        ]
+      },
+      "cost": {
+        "expected_floor_monthly": 12.0,
+        "explanation": "Production shop: DynamoDB on-demand and CloudFront scale with orders. The floor is Cognito, Route 53 and the always-on API."
+      },
+      "description": "E-commerce storefront: static site, checkout API, order queue.",
+      "high_runtime_cves": 1,
+      "kill_switch": "terraform destroy in infra/ (empties the buckets first); then delete the Cognito pool export",
+      "last_push_days": 2,
+      "monitor": {
+        "domains": [
+          "example.com"
+        ],
+        "urls": [
+          "https://shop.example.com"
+        ]
+      },
+      "name": "northwind-shop",
+      "notes": "",
+      "readme": {
+        "max": 140,
+        "missing": [],
+        "passing": true,
+        "score": 140
+      },
+      "repo": "example-org/northwind-shop",
+      "repo_url": "https://github.com/example-org/northwind-shop",
+      "status": "production"
+    },
+    {
+      "cloud": {
+        "aws_accounts": [
+          {
+            "id": "333344445555",
+            "region": "us-east-1"
+          }
+        ]
+      },
+      "cost": {
+        "expected_floor_monthly": 0.5,
+        "explanation": "Bedrock tokens are the cost, capped by a per-user daily quota in the API."
+      },
+      "description": "AI assistant: API Gateway and Lambda in front of Amazon Bedrock, history in DynamoDB.",
+      "dismissed_cves": 1,
+      "kill_switch": "terraform destroy; revoke the Bedrock model access in the console",
+      "last_push_days": 4,
+      "name": "pocket-chat",
+      "notes": "",
+      "readme": {
+        "max": 140,
+        "missing": [],
+        "passing": true,
+        "score": 140
+      },
+      "repo": "example-org/pocket-chat",
+      "repo_url": "https://github.com/example-org/pocket-chat",
+      "status": "active"
+    },
+    {
+      "cloud": {
+        "aws_accounts": [
+          {
+            "id": "666677778888",
+            "region": "eu-central-1"
+          }
+        ]
+      },
+      "cost": {
+        "expected_floor_monthly": null,
+        "explanation": ""
+      },
+      "description": "Pub-quiz scoring app. Archived after the season ended.",
+      "kill_switch": "",
+      "name": "quiz-night",
+      "notes": "Archived on 2026-09-30.",
+      "repo": "example-org/quiz-night",
+      "status": "archived"
+    }
+  ],
+  "signals": [
+    {
+      "action": "Move the functions to nodejs22.x, redeploy, run the smoke tests",
+      "detail": "Deadline in 35 days. Example notice. Functions on this runtime keep running after the deadline, but can\nno longer be created or updated, and stop receiving security patches.",
+      "id": "deprecation:northwind-shop:Lambda nodejs18.x runtime end of support",
+      "kind": "deprecation",
+      "project": "northwind-shop",
+      "severity": "high",
+      "source": "inbox",
+      "title": "Lambda nodejs18.x runtime end of support",
+      "url": "https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html",
+      "value": 35.0
+    },
+    {
+      "action": "Move the functions to nodejs22.x, redeploy, run the smoke tests",
+      "detail": "Deadline in 35 days. Example notice. Functions on this runtime keep running after the deadline, but can\nno longer be created or updated, and stop receiving security patches.",
+      "id": "deprecation:pocket-chat:Lambda nodejs18.x runtime end of support",
+      "kind": "deprecation",
+      "project": "pocket-chat",
+      "severity": "high",
+      "source": "inbox",
+      "title": "Lambda nodejs18.x runtime end of support",
+      "url": "https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html",
+      "value": 35.0
+    },
+    {
+      "action": "Move the functions to nodejs22.x, redeploy, run the smoke tests",
+      "detail": "Deadline in 35 days. Example notice. Functions on this runtime keep running after the deadline, but can\nno longer be created or updated, and stop receiving security patches.",
+      "id": "deprecation:quiz-night:Lambda nodejs18.x runtime end of support",
+      "kind": "deprecation",
+      "project": "quiz-night",
+      "severity": "high",
+      "source": "inbox",
+      "title": "Lambda nodejs18.x runtime end of support",
+      "url": "https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html",
+      "value": 35.0
+    },
+    {
+      "action": "Check the certificate renewal with the provider",
+      "detail": "It expires in 17 days. If the provider manages it, it should renew on its own: if we are here, it is not.",
+      "id": "cert_expiring:northwind-shop:Certificate of shop.example.com expiring",
+      "kind": "cert_expiring",
+      "project": "northwind-shop",
+      "severity": "high",
+      "source": "uptime",
+      "title": "Certificate of shop.example.com expiring",
+      "url": "https://shop.example.com",
+      "value": 17.0
+    },
+    {
+      "action": "Check what changed: a new resource, traffic, an annual renewal or the end of a free tier",
+      "detail": "2026-11: 16.00 USD -> 2026-12: 32.68 USD (+104%)",
+      "id": "cost_spike:atlas-ingest:Sharp spend increase on atlas-ingest in 2026-12",
+      "kind": "cost_spike",
+      "project": "atlas-ingest",
+      "severity": "high",
+      "source": "rules",
+      "title": "Sharp spend increase on atlas-ingest in 2026-12",
+      "url": "",
+      "value": 16.68
+    },
+    {
+      "action": "Tag them with Project, or add account 444455556666 to a file in registry/, or shut them down",
+      "detail": "Not attributable to any registry project, neither by account nor by Project tag. Examples: instance/i-0sidequest, volume/vol-0sidequest",
+      "id": "orphan_resource:-:2 orphaned ec2 resources in 444455556666",
+      "kind": "orphan_resource",
+      "project": null,
+      "severity": "high",
+      "source": "rules",
+      "title": "2 orphaned ec2 resources in 444455556666",
+      "url": "",
+      "value": 2.0
+    },
+    {
+      "action": "No kill_switch defined: add one to registry/quiz-night.yaml",
+      "detail": "The project is declared archived but still spends money in 2026-12.",
+      "id": "dormant_spend:quiz-night:1.45 USD/month on a project declared archived",
+      "kind": "dormant_spend",
+      "project": "quiz-night",
+      "severity": "high",
+      "source": "rules",
+      "title": "1.45 USD/month on a project declared archived",
+      "url": "",
+      "value": 1.45
+    },
+    {
+      "action": "Update imgkit-demo",
+      "detail": "Example advisory: crafted image headers cause unbounded memory use.",
+      "id": "high_runtime_cve:northwind-shop:High runtime CVE in imgkit-demo (GHSA-demo-shop-0001)",
+      "kind": "high_runtime_cve",
+      "project": "northwind-shop",
+      "severity": "high",
+      "source": "github",
+      "title": "High runtime CVE in imgkit-demo (GHSA-demo-shop-0001)",
+      "url": "https://github.com/example-org/northwind-shop/security/dependabot/7",
+      "value": 1.0
+    },
+    {
+      "action": "Remove the NS record from zone example.com if the project is closed; if it is not, recreate the zone",
+      "detail": "quiz.example.com is delegated to the name servers of a zone that no longer exists (parent zone example.com).",
+      "id": "dns_dangling:northwind-shop:Dangling DNS delegation: quiz.example.com",
+      "kind": "dns_dangling",
+      "project": "northwind-shop",
+      "severity": "high",
+      "source": "cost_ledger",
+      "title": "Dangling DNS delegation: quiz.example.com",
+      "url": "",
+      "value": null
+    },
+    {
+      "action": "Pass user text as a separate message and check the user id server-side before every tool call",
+      "detail": "The chat handler concatenates the user's message into the instructions that choose which tool to call, so a message can ask for the export tool on another user's history. (src/handler.ts:88)",
+      "id": "review_finding:pocket-chat:From the review: User text reaches the tool-calling prompt unfenced",
+      "kind": "review_finding",
+      "project": "pocket-chat",
+      "severity": "high",
+      "source": "security",
+      "title": "From the review: User text reaches the tool-calling prompt unfenced",
+      "url": "",
+      "value": null
+    },
+    {
+      "action": "Update csvkit-lite to the first fixed version and rerun the tests",
+      "detail": "requirements.txt (PyPI). Advisories: OSV-DEMO-2026-0001. Dependabot does not see it: it is an indirect dependency or an installed environment.",
+      "id": "vulnerable_dependency:atlas-ingest:Vulnerable dependency in atlas-ingest: csvkit-lite 1.2.0",
+      "kind": "vulnerable_dependency",
+      "project": "atlas-ingest",
+      "severity": "high",
+      "source": "security",
+      "title": "Vulnerable dependency in atlas-ingest: csvkit-lite 1.2.0",
+      "url": "https://osv.dev/vulnerability/OSV-DEMO-2026-0001",
+      "value": null
+    },
+    {
+      "action": "aws ec2 release-address --allocation-id <eip>; terraform destroy",
+      "detail": "The project is declared dormant but still spends money in 2026-12. Spend explained in the registry: Kept on purpose: the Elastic IP and the root volume stay allocated so clients keep one endpoint.",
+      "id": "dormant_spend:harbor-vpn:1.97 USD/month on a project declared dormant",
+      "kind": "dormant_spend",
+      "project": "harbor-vpn",
+      "severity": "medium",
+      "source": "rules",
+      "title": "1.97 USD/month on a project declared dormant",
+      "url": "",
+      "value": 1.97
+    },
+    {
+      "action": "Reject requests without a valid signature header",
+      "detail": "The payment webhook verifies the signature only when the header is present. (api/webhooks/payment.py:41)",
+      "id": "review_finding:northwind-shop:From the review: Order webhook accepts unsigned requests",
+      "kind": "review_finding",
+      "project": "northwind-shop",
+      "severity": "medium",
+      "source": "security",
+      "title": "From the review: Order webhook accepts unsigned requests",
+      "url": "",
+      "value": null
+    },
+    {
+      "action": "Enable the BigQuery billing export and set EPHEMERIS_GCP_BILLING_TABLE in .env",
+      "detail": "EPHEMERIS_GCP_BILLING_TABLE not configured: without the BigQuery billing export GCP costs cannot be read via API and the total is understated.",
+      "id": "cost_source_missing:-:GCP costs not visible",
+      "kind": "cost_source_missing",
+      "project": null,
+      "severity": "medium",
+      "source": "gcp",
+      "title": "GCP costs not visible",
+      "url": "https://console.cloud.google.com/billing",
+      "value": null
+    },
+    {
+      "action": "Dashboard, Security section: 'Copy the command' and run it in a terminal (Docker must be running)",
+      "detail": "The passive scan of the live sites (level 3) is overdue. Last: 2026-09-01.",
+      "id": "site_scan_due:-:Site scan due",
+      "kind": "site_scan_due",
+      "project": null,
+      "severity": "medium",
+      "source": "security",
+      "title": "Site scan due",
+      "url": "",
+      "value": null
+    },
+    {
+      "action": "See the report in examples/security/site-scans/2026-09-01/shop.example.com.json",
+      "detail": "Passive scan of 2026-09-01: 4 occurrences.",
+      "id": "site_finding:-:Site shop.example.com: Content Security Policy (CSP) Header Not Set",
+      "kind": "site_finding",
+      "project": null,
+      "severity": "medium",
+      "source": "security",
+      "title": "Site shop.example.com: Content Security Policy (CSP) Header Not Set",
+      "url": "",
+      "value": null
+    },
+    {
+      "action": "See the report in examples/security/site-scans/2026-09-01/shop.example.com.json",
+      "detail": "Passive scan of 2026-09-01: 2 occurrences.",
+      "id": "site_finding:-:Site shop.example.com: Missing Anti-clickjacking Header",
+      "kind": "site_finding",
+      "project": null,
+      "severity": "medium",
+      "source": "security",
+      "title": "Site shop.example.com: Missing Anti-clickjacking Header",
+      "url": "",
+      "value": null
+    },
+    {
+      "action": "Add it to cloud.aws_accounts of the right project in registry/ (with its region), then terraform apply in infra/ledger",
+      "detail": "Account 444455556666 belongs to the organization but no file in registry/ lists it under cloud.aws_accounts: its costs and resources stay without a project.",
+      "id": "aws_account_unregistered:-:Unregistered AWS account: side-quest-sandbox",
+      "kind": "aws_account_unregistered",
+      "project": null,
+      "severity": "medium",
+      "source": "cost_ledger",
+      "title": "Unregistered AWS account: side-quest-sandbox",
+      "url": "",
+      "value": null
+    },
+    {
+      "action": "Complete the missing sections in the README of example-org/atlas-ingest",
+      "detail": "Missing: Describes the project, Explains how to run it, Dependencies / setup, Configuration, Deployment / infrastructure, Architecture",
+      "id": "readme_below_threshold:atlas-ingest:README 30/140 (threshold 70)",
+      "kind": "readme_below_threshold",
+      "project": "atlas-ingest",
+      "severity": "low",
+      "source": "github",
+      "title": "README 30/140 (threshold 70)",
+      "url": "https://github.com/example-org/atlas-ingest",
+      "value": 40.0
+    },
+    {
+      "action": "Apply the convention tags (Environment, ManagedBy, Owner, Project) to keep costs aggregable in Cost Explorer",
+      "detail": "Missing tags: Environment, ManagedBy, Owner, Project",
+      "id": "missing_tags:pocket-chat:2 resources without required tags",
+      "kind": "missing_tags",
+      "project": "pocket-chat",
+      "severity": "low",
+      "source": "rules",
+      "title": "2 resources without required tags",
+      "url": "",
+      "value": 2.0
+    },
+    {
+      "action": "",
+      "detail": "Spent so far 55.22 USD since 2026-12-01.",
+      "id": "cost_forecast:-:Month-end forecast 155.62 USD",
+      "kind": "cost_forecast",
+      "project": null,
+      "severity": "info",
+      "source": "cost_ledger",
+      "title": "Month-end forecast 155.62 USD",
+      "url": "",
+      "value": 155.62
+    },
+    {
+      "action": "Review whether the project is still relevant, then update `status` in registry/harbor-vpn.yaml",
+      "detail": "Last push on example-org/harbor-vpn. Declared status: dormant.",
+      "id": "stale_repo:harbor-vpn:No push for 140 days",
+      "kind": "stale_repo",
+      "project": "harbor-vpn",
+      "severity": "info",
+      "source": "github",
+      "title": "No push for 140 days",
+      "url": "https://github.com/example-org/harbor-vpn",
+      "value": 140.0
+    },
+    {
+      "action": "Fill in cost.explanation (and cost.expected_floor_monthly if there is a fixed floor) in the project's registry file",
+      "detail": "The project spends more than 5.00 USD in 2026-12 and registry/ does not say whether that is intended. Not an accusation of waste: a question only you can answer, and one that comes back at every cost review until the answer is written down.",
+      "id": "unexplained_spend:atlas-ingest:32.68 USD/month with no explanation in the registry",
+      "kind": "unexplained_spend",
+      "project": "atlas-ingest",
+      "severity": "info",
+      "source": "rules",
+      "title": "32.68 USD/month with no explanation in the registry",
+      "url": "",
+      "value": 32.68
+    },
+    {
+      "action": "Review whether the reason still holds",
+      "detail": "No reason written when it was dismissed: without one, in six months it will look like an oversight instead of a choice.",
+      "id": "cve_accepted:pocket-chat:CVE accepted in yaml-lite (no reason recorded)",
+      "kind": "cve_accepted",
+      "project": "pocket-chat",
+      "severity": "info",
+      "source": "github",
+      "title": "CVE accepted in yaml-lite (no reason recorded)",
+      "url": "https://github.com/example-org/pocket-chat/security/dependabot/3",
+      "value": 1.0
+    }
+  ],
+  "totals": {
+    "by_severity": {
+      "high": 11,
+      "info": 4,
+      "low": 2,
+      "medium": 7
+    },
+    "components": 44,
+    "month_cost": 55.22,
+    "orphans": 2,
+    "projects": 6,
+    "signals": 24
+  }
+}

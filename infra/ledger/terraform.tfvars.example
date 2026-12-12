@@ -1,0 +1,11 @@
+# Copy to terraform.tfvars (gitignored). Placeholder values only.
+region                         = "eu-central-1"
+owner                          = "platform-team"
+automation_account_id          = "123456789012"
+cost_ledger_execution_role_arn = "arn:aws:iam::123456789012:role/CostLedgerExecutionRole"
+org_cost_readonly_role_arn     = "arn:aws:iam::111122223333:role/OrgCostReadOnly"
+other_account_names = {
+  "111122223333" = "management"
+  "123456789012" = "automation"
+}
+# dashboard_access_key: set it with TF_VAR_dashboard_access_key, never here.

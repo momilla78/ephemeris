@@ -1,0 +1,62 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    # Pinned: setup-python has no 3.9 build for newer Ubuntu images.
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        # 3.9 is the system Python on macOS, where the scheduled run lives.
+        python-version: ["3.9", "3.11"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # First, by rule. In a clean clone it finds nothing by construction; the steps
+      # below are what catch a file that never reached the repository.
+      - name: No source file is gitignored
+        run: scripts/check-not-ignored.sh
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install
+        run: pip install "PyYAML>=6.0"
+      - name: Tests
+        run: python -m unittest discover -s tests -t .
+      - name: Demo data matches the code
+        run: |
+          python scripts/make_demo.py
+          git diff --exit-code -- examples/snapshots
+      - name: Demo dashboard builds offline
+        run: python run.py --demo
+
+  terraform:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: infra/ledger
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: hashicorp/setup-terraform@v3
+      - name: Format
+        run: terraform fmt -check -recursive
+      - name: Validate (no backend, no credentials)
+        run: |
+          terraform init -backend=false -input=false
+          terraform validate
+
+  gitleaks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -1,0 +1,18 @@
+[
+  {
+    "project": "pocket-chat",
+    "severity": "high",
+    "title": "User text reaches the tool-calling prompt unfenced",
+    "detail": "The chat handler concatenates the user's message into the instructions that choose which tool to call, so a message can ask for the export tool on another user's history.",
+    "file": "src/handler.ts:88",
+    "action": "Pass user text as a separate message and check the user id server-side before every tool call"
+  },
+  {
+    "project": "northwind-shop",
+    "severity": "medium",
+    "title": "Order webhook accepts unsigned requests",
+    "detail": "The payment webhook verifies the signature only when the header is present.",
+    "file": "api/webhooks/payment.py:41",
+    "action": "Reject requests without a valid signature header"
+  }
+]

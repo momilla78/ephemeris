@@ -1,0 +1,43 @@
+# Registry entry. This file is the one thing no tool can infer for you.
+# Fill in the cloud accounts: without them cost and resources cannot be
+# attributed, and everything shows up as an orphan.
+
+name: my-project
+status: active   # production | active | dormant | archived — meanings in README, "status:"
+description: ""
+
+repo: example-org/my-project
+
+cloud:
+  # AWS accounts owning this project, each with the region its resources live in:
+  #   - {id: "111122223333", region: eu-central-1}
+  # One account per project means cost attribution needs no tagging at all.
+  aws_accounts: []
+  # GCP project ids.
+  gcp_projects: []
+
+# How to shut it down, written while you still remember. This string is
+# printed verbatim next to any "you are paying for a dormant project"
+# finding, so future-you does not have to reconstruct it.
+kill_switch: ""
+
+# Why this project costs what it costs. Required once it spends more than
+# the threshold in rules.yaml - a project spending real money with nothing
+# written here raises a signal, because "is this bill deliberate?" is a
+# question only you can answer, and answering it once beats re-deriving it
+# from Cost Explorer every few months.
+#
+# expected_floor_monthly is what it costs while doing nothing at all: the
+# resources that stay allocated across a stop. Leave it out if there is no
+# such floor.
+cost:
+  expected_floor_monthly: null
+  explanation: ""
+
+# What the public can reach, if anything: checked every morning. Leave it out for
+# a project with nothing exposed.
+# monitor:
+#   urls: ["https://example.com"]   # must answer, certificate checked
+#   domains: ["example.com"]        # registration expiry
+
+notes: ""

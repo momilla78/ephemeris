@@ -1,0 +1,18 @@
+# Fictional project for the offline demo. Every name, id and domain is invented.
+name: atlas-ingest
+status: active
+description: "Data pipeline: EventBridge triggers Step Functions, Glue jobs land Parquet in S3, Athena on top."
+repo: example-org/atlas-ingest
+
+cloud:
+  aws_accounts:
+    - {id: "222233334444", region: eu-west-1}
+
+kill_switch: "terraform destroy; the raw bucket has versioning, empty it with the lifecycle rule first"
+
+# No cost.explanation on purpose: the demo shows what Ephemeris asks for.
+cost:
+  expected_floor_monthly: null
+  explanation: ""
+
+notes: ""

@@ -1,0 +1,102 @@
+"""Renders the artifact.
+
+The page ships with its data inlined: artifacts cannot fetch external
+resources, so the snapshot is injected into the template at build time.
+"""
+
+import json
+import os
+
+import yaml
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+TEMPLATE = os.path.join(HERE, "template.html")
+LATEST = os.path.join(ROOT, "data", "latest.json")
+OUT = os.path.join(ROOT, "dist", "index.html")
+LINKS = os.path.join(ROOT, "rules", "links.yaml")
+
+PLACEHOLDER = "/*__EPHEMERIS_DATA__*/null"
+
+
+def load_links(path=LINKS):
+    """Returns (groups, error). A broken links file must not cost the whole
+    dashboard, so the error is shown in the section instead of raised."""
+    try:
+        with open(path) as fh:
+            groups = yaml.safe_load(fh) or []
+        for group in groups:
+            for link in group["links"]:
+                url = link.get("url", "")
+                if url and (not url.startswith("https://") or "key=" in url
+                            or "hooks.slack.com" in url):
+                    # The URL itself stays out of the message: it may be a credential.
+                    raise ValueError("URL not allowed for '{}'".format(link["label"]))
+        return groups, None
+    except yaml.YAMLError:
+        return [], "rules/links.yaml is not valid YAML"
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
+        return [], "rules/links.yaml: {}".format(exc)
+
+
+def load_security(root=ROOT, reviews_dir=None, scans_dir=None, demo=False):
+    """What the Security section needs: the level 2 prompt, the level 3 command and
+    when each was last done. A missing prompt degrades the section, not the page."""
+    from collectors.security import REVIEWS_DIR, SITE_SCANS_DIR, latest_dated
+    from core.rules import load_rules
+    reviews_dir = reviews_dir or REVIEWS_DIR
+    scans_dir = scans_dir or SITE_SCANS_DIR
+    cfg = load_rules().get("security", {})
+    try:
+        with open(os.path.join(root, "security", "review-prompt.md")) as fh:
+            prompt = fh.read()
+    except OSError as exc:
+        return {"error": "security/review-prompt.md: {}".format(exc)}
+    review = latest_dated(reviews_dir, "*.json")
+    scan = latest_dated(scans_dir)
+    # The demo page is meant to be shared: no local path of whoever built it.
+    where = "ephemeris" if demo else root
+    return {
+        "review_prompt": prompt,
+        "scan_command": "cd {} && ./scripts/site_scan.sh".format(where),
+        "last_review": review[0].isoformat() if review else None,
+        "last_scan": scan[0].isoformat() if scan else None,
+        "review_every_days": cfg.get("review_every_days", 30),
+        "site_scan_every_days": cfg.get("site_scan_every_days", 90),
+    }
+
+
+def build(latest=LATEST, snapshot_dir=None, reviews_dir=None, scans_dir=None,
+          demo=False) -> str:
+    """Renders dist/index.html. The defaults read the real run; the demo passes
+    the folders under examples/."""
+    from core.snapshot import SNAPSHOT_DIR, load_history
+
+    with open(latest) as fh:
+        snapshot = json.load(fh)
+    snapshot["history"] = load_history(directory=snapshot_dir or SNAPSHOT_DIR)
+    snapshot["links"], snapshot["links_error"] = load_links()
+    snapshot["security"] = load_security(reviews_dir=reviews_dir, scans_dir=scans_dir,
+                                         demo=demo)
+    snapshot["demo"] = demo
+
+    with open(TEMPLATE) as fh:
+        html = fh.read()
+
+    if PLACEHOLDER not in html:
+        raise RuntimeError("template.html lost its data placeholder")
+
+    payload = json.dumps(snapshot, ensure_ascii=False, default=str)
+    # Keep the inlined JSON from terminating the surrounding <script>.
+    payload = payload.replace("</", "<\\/")
+
+    os.makedirs(os.path.dirname(OUT), exist_ok=True)
+    with open(OUT, "w") as fh:
+        fh.write(html.replace(PLACEHOLDER, payload))
+    return OUT
+
+
+if __name__ == "__main__":
+    import sys
+    sys.path.insert(0, ROOT)
+    print(build())

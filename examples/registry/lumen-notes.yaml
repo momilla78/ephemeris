@@ -1,0 +1,19 @@
+# Fictional project for the offline demo. Every name, id and domain is invented.
+name: lumen-notes
+status: production
+description: "Note-taking app on Google Cloud: Cloud Run API, Firestore, Pub/Sub sync."
+repo: example-org/lumen-notes
+
+cloud:
+  gcp_projects: ["lumen-notes-prod"]
+
+kill_switch: "gcloud run services delete lumen-api; then shut down the GCP project"
+
+cost:
+  expected_floor_monthly: null
+  explanation: "Scales to zero; Firestore storage is the only fixed cost."
+
+monitor:
+  urls: ["https://notes.example.org"]
+
+notes: ""

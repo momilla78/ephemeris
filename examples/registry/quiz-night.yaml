@@ -1,0 +1,18 @@
+# Fictional project for the offline demo. Every name, id and domain is invented.
+name: quiz-night
+status: archived
+description: "Pub-quiz scoring app. Archived after the season ended."
+repo: example-org/quiz-night
+
+cloud:
+  aws_accounts:
+    - {id: "666677778888", region: eu-central-1}
+
+# Never written down while it was fresh: the demo shows what that costs.
+kill_switch: ""
+
+cost:
+  expected_floor_monthly: null
+  explanation: ""
+
+notes: "Archived on 2026-09-30."

@@ -1,0 +1,97 @@
+# Declarative thresholds. Amounts are USD, as Cost Explorer reports them.
+# The defaults suit a small personal or team-sandbox portfolio (tens to a few
+# hundred USD a month), where the goal is hygiene and no silent creep - not
+# cost optimisation. Tune them to your own scale.
+
+github:
+  # A project quiet for this long gets reported. It is NOT auto-archived:
+  # dormant is a legitimate state, the decision stays with you.
+  stale_after_days: 90
+
+# No AWS region list here on purpose: the region belongs next to the account
+# in registry/*.yaml. A global list silently misses whatever lives outside it,
+# and scanning the wrong region finds nothing while looking exactly like a
+# project with no resources.
+
+cost:
+  # Any spend on a project you are not touching is worth a look.
+  dormant_project_monthly: 1.0
+  # Above this, a project must say in registry/ why it costs what it costs.
+  # Not a waste threshold: a stopped project that keeps billing can be
+  # entirely deliberate (an Elastic IP kept so an address survives a stop).
+  # No API can tell a deliberate floor from a forgotten one - only a written
+  # decision can, and this asks for it once instead of re-deriving it from
+  # Cost Explorer every few months.
+  explain_above_monthly: 5.0
+  # Month-over-month growth that warrants an explanation.
+  spike_ratio: 1.5
+  spike_min_amount: 2.0
+  # Total portfolio budget. Crossing it is the headline number. 0 disables it.
+  portfolio_monthly_budget: 100.0
+
+orphans:
+  # An unattributable resource is by definition an untagged one:
+  # two problems, one indicator.
+  severity: high
+  # Services that are always present and never billed on their own.
+  ignore_services: [iam, cloudformation, organizations]
+
+hygiene:
+  # Tags every AWS resource should carry so costs stay aggregable.
+  required_tags: [Project, Environment, Owner, ManagedBy]
+
+discovery:
+  # Where project checkouts live. Folders that a background job cannot read
+  # (on macOS, cloud-synced folders protected by TCC) are better left out.
+  local_roots: ["~/projects"]
+  # ACTIVE GCP projects that belong to no project and are meant to stay, such as
+  # gcloud's own quota project.
+  gcp_ignore: []
+
+uptime:
+  # Asked only when a site does not answer, to tell a dead site from a dead Wi-Fi.
+  canary_url: "https://github.com"
+  # With automatic renewal, reaching these means it did not happen. Keep the
+  # domain window below the one in which your registrar renews on its own,
+  # or this fires every year on a domain that is perfectly fine.
+  cert_warn_days: 21
+  domain_warn_days: 25
+
+security:
+  # Level 2 (AI code review) and level 3 (passive scan of the live sites) are
+  # started by hand from the dashboard; these say when the reminder fires.
+  review_every_days: 30
+  site_scan_every_days: 90
+  # Scanner rules judged once for the whole portfolio and switched off, each with
+  # its reason. A finding specific to one project goes to security/accepted.yaml.
+  # Example:
+  #   - AWS-0011   # WAF in front of CloudFront: a fixed monthly fee for a scale
+  #                # this portfolio does not have
+  ignore_rules: []
+
+notify:
+  # What reaches Slack. Everything else stays on the dashboard.
+  severities: [critical, high]
+  # Below that threshold, but too easy to miss on a page nobody opens: something
+  # exists that the registry does not know about, or a source went blind.
+  also_kinds:
+    - unregistered_repo
+    - unregistered_checkout
+    - unregistered_gcp_project
+    - discovery_blind
+    - account_not_inventoried
+    - dns_unreadable
+    - aws_account_unregistered
+    - org_accounts_unreadable
+    - uptime_blind
+    - collector_unavailable
+    - credentials_missing
+    - collector_error
+    - security_tool_missing
+    - security_review_due
+    - site_scan_due
+  # A finding still open after this long is sent again, once per window.
+  remind_after_days: 7
+  # Weekly "still alive" line, 0 = Monday. Without it a machine that stayed off
+  # would look exactly like a quiet week.
+  digest_weekday: 0

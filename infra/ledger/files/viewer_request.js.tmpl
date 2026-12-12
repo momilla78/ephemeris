@@ -1,0 +1,12 @@
+function handler(event) {
+  var request = event.request;
+  var params = request.querystring;
+  if (!params.key || params.key.value !== "${dashboard_access_key}") {
+    return {
+      statusCode: 403,
+      statusDescription: "Forbidden",
+      body: { encoding: "text", data: "Forbidden" }
+    };
+  }
+  return request;
+}
