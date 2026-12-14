@@ -8,7 +8,8 @@
   and the denylist built from a registry.
 - Scheduled run: `scripts/publish_snapshot.sh` commits only `data/snapshots`, only on
   `main` and only with an empty index, never with `--autostash`; a skipped push shows
-  in the heartbeat.
+  in the heartbeat. The push happens only if GitHub confirms that `origin` is
+  private; a public repository or any error skips it.
 - Cost Ledger page: every AWS string HTML-escaped, chart data as escaped JSON,
   Chart.js loaded with Subresource Integrity.
 - Cost Ledger CloudFront: security response headers (CSP, HSTS, no-referrer,

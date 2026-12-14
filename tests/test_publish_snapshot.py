@@ -1,4 +1,9 @@
-"""scripts/publish_snapshot.sh against a throwaway repository with a bare remote."""
+"""scripts/publish_snapshot.sh against a throwaway repository with a bare remote.
+
+origin is configured as a GitHub URL and rewritten to the bare remote with
+url.<path>.insteadOf, so the script sees a GitHub repository while git talks to a
+local directory. gh is a stub on PATH that answers as FAKE_GH says.
+"""
 
 import os
 import subprocess
@@ -12,6 +17,18 @@ SCRIPT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))
 def git(cwd, *args):
     return subprocess.run(["git", "-C", cwd, *args], capture_output=True, text=True,
                           check=True).stdout.strip()
+
+
+GITHUB_URL = "https://github.com/example-org/demo-snapshots.git"
+FAKE_GH = """#!/bin/sh
+# Stub of gh: only `gh api repos/<owner>/<repo> --jq .private` is expected.
+[ "$2" = "repos/example-org/demo-snapshots" ] || { echo "unexpected: $*" >&2; exit 3; }
+case "$FAKE_GH" in
+    private) echo true ;;
+    public)  echo false ;;
+    *)       echo "error connecting to api.github.com" >&2; exit 1 ;;
+esac
+"""
 
 
 def write(path, text):
@@ -30,15 +47,20 @@ class TestPublishSnapshot(unittest.TestCase):
         subprocess.run(["git", "init", "-q", "-b", "main", self.repo], check=True)
         for key, value in (("user.name", "t"), ("user.email", "t@example.com")):
             git(self.repo, "config", key, value)
-        git(self.repo, "remote", "add", "origin", self.remote)
+        git(self.repo, "remote", "add", "origin", GITHUB_URL)
+        git(self.repo, "config", "url.{}.insteadOf".format(self.remote), GITHUB_URL)
+        self.bin = os.path.join(tmp.name, "bin")
+        write(os.path.join(self.bin, "gh"), FAKE_GH)
+        os.chmod(os.path.join(self.bin, "gh"), 0o755)
         write(os.path.join(self.repo, "README.md"), "x\n")
         write(os.path.join(self.repo, "data/snapshots/2026-12-13.json"), "{}\n")
         git(self.repo, "add", "-A")
         git(self.repo, "commit", "-q", "-m", "start")
         git(self.repo, "push", "-q", "-u", "origin", "main")
 
-    def publish(self):
-        env = dict(os.environ, PUBLISH_RETRY_SLEEP="0")
+    def publish(self, gh="private"):
+        env = dict(os.environ, PUBLISH_RETRY_SLEEP="0", FAKE_GH=gh,
+                   PATH=self.bin + os.pathsep + os.environ["PATH"])
         return subprocess.run([SCRIPT, self.repo, "Snapshot test"], capture_output=True,
                               text=True, env=env)
 
@@ -54,6 +76,27 @@ class TestPublishSnapshot(unittest.TestCase):
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
         self.assertIn("data/snapshots/2026-12-14.json", self.remote_files())
         self.assertEqual(git(self.remote, "log", "-1", "--format=%s", "main"), "Snapshot test")
+
+    def test_public_repository_is_not_pushed(self):
+        self.new_snapshot()
+        proc = self.publish(gh="public")
+        self.assertEqual(proc.returncode, 2)
+        self.assertIn("did not confirm", proc.stdout)
+        self.assertNotIn("data/snapshots/2026-12-14.json", self.remote_files())
+
+    def test_gh_error_is_never_a_green_light(self):
+        self.new_snapshot()
+        proc = self.publish(gh="error")
+        self.assertEqual(proc.returncode, 2)
+        self.assertIn("did not confirm", proc.stdout)
+        self.assertNotIn("data/snapshots/2026-12-14.json", self.remote_files())
+
+    def test_snapshot_skipped_for_privacy_goes_out_on_the_next_run(self):
+        self.new_snapshot()
+        self.assertEqual(self.publish(gh="error").returncode, 2)
+        proc = self.publish(gh="private")
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        self.assertIn("data/snapshots/2026-12-14.json", self.remote_files())
 
     def test_staged_work_is_left_alone(self):
         self.new_snapshot()

@@ -222,8 +222,9 @@ repository or a cloud resource, and every finding carries the command for you to
   [`scripts/publish_snapshot.sh`](scripts/publish_snapshot.sh): only `data/snapshots`,
   only on `main` and only with an empty index. On another branch, with something
   staged, or with uncommitted edits while `origin/main` moved on, the push waits for
-  the next run and the heartbeat says why. Snapshots hold account ids and costs:
-  push them to a private repository only.
+  the next run and the heartbeat says why. Snapshots hold account ids and costs, so
+  the push also waits unless `gh` confirms that `origin` is a private GitHub
+  repository: a public repository, a missing `gh` or a network error all count as no.
 - **Cost Ledger**: `terraform apply` in [`infra/ledger/`](infra/ledger), in your
   automation account.
 - **Alerts**: only `critical` and `high` reach Slack, once, with a reminder after

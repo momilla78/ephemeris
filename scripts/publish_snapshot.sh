@@ -10,7 +10,10 @@
 #   - only with an empty index: whatever you staged is yours, not the job's;
 #   - the commit names its path (-- data/snapshots), so nothing else can ride along;
 #   - no --autostash: if origin/main moved and the tree has uncommitted edits, the push
-#     waits for the next run instead of stashing someone's work unattended.
+#     waits for the next run instead of stashing someone's work unattended;
+#   - only to a private repository: snapshots hold account ids, costs and findings, so
+#     the push happens only if GitHub answers exactly `true` to "is origin private?".
+#     A public repository, a missing gh, a network error: all skip the push.
 #
 # Exit codes: 0 done (or nothing to commit), 2 skipped on purpose (reason on stdout),
 # 1 failure (reason on stdout). Git's own output goes to stderr.
@@ -57,6 +60,19 @@ retry git fetch -q origin main || { say "fetch failed: credentials or network"; 
 if [ -z "$(git rev-list origin/main..HEAD)" ]; then
     say "no change to the snapshot: nothing to push"
     exit 0
+fi
+# Owner and repo from origin as configured (not as rewritten by url.*.insteadOf), and
+# only characters GitHub allows, so nothing else reaches the gh command line.
+origin_url="$(git config --get remote.origin.url)"
+if [[ ! "$origin_url" =~ github\.com[:/]([A-Za-z0-9_.-]+)/([A-Za-z0-9_.-]+)$ ]]; then
+    say "push skipped: origin is not a GitHub repository, so it cannot be confirmed private"
+    exit 2
+fi
+slug="${BASH_REMATCH[1]}/${BASH_REMATCH[2]%.git}"
+private="$(gh api "repos/$slug" --jq .private 2>/dev/null)"
+if [ "$private" != "true" ]; then
+    say "push skipped: GitHub did not confirm that $slug is private (public, gh missing or error)"
+    exit 2
 fi
 if ! git merge-base --is-ancestor origin/main HEAD; then
     # Someone pushed main from elsewhere. Rebase only on a clean tree.
