@@ -23,13 +23,13 @@ HOME = "/" + "Users" + "/zebedeo/x"
 
 
 class Repo:
-    def __init__(self, path, email=NOREPLY):
-        self.path, self.email = path, email
+    def __init__(self, path, email=NOREPLY, name="someone"):
+        self.path, self.email, self.name = path, email, name
         self.git("init", "-q", "-b", "main")
 
     def git(self, *args):
-        env = dict(os.environ, GIT_AUTHOR_NAME="someone", GIT_AUTHOR_EMAIL=self.email,
-                   GIT_COMMITTER_NAME="someone", GIT_COMMITTER_EMAIL=self.email)
+        env = dict(os.environ, GIT_AUTHOR_NAME=self.name, GIT_AUTHOR_EMAIL=self.email,
+                   GIT_COMMITTER_NAME=self.name, GIT_COMMITTER_EMAIL=self.email)
         return subprocess.run(["git", "-C", self.path, *args], check=True,
                               capture_output=True, text=True, env=env).stdout
 
@@ -100,6 +100,47 @@ class TestCheckPublic(unittest.TestCase):
                      "k.txt:3\tprivate-key", "k.txt:4\tslack-webhook"):
             self.assertIn(part, out)
         self.assertNotIn("check.sh", out)   # a script looking for a PEM header holds no key
+
+    def test_tokens_hosts_and_linux_homes(self):
+        classic = "gh" + "p_" + "Q" * 36
+        fine = "github" + "_pat_" + "Q" * 50
+        slack = "xo" + "xb-" + "1234567890-abcdef"
+        host = "d1a2b3c4d5e6f7" + ".cloudfront.net"
+        self.repo.commit({"t.txt": "\n".join([classic, fine, slack, host,
+                                               "cd /home/" + PERSON.lower()]) + "\n"})
+        code, out = self.repo.check()
+        self.assertEqual(code, 1)
+        for part in ("t.txt:1\tgithub-token", "t.txt:2\tgithub-token", "t.txt:3\tslack-token",
+                     "t.txt:4\tcloudfront-host", "t.txt:5\tlinux-home"):
+            self.assertIn(part, out)
+        self.assertNotIn(classic, out)
+
+    def test_placeholder_tokens_hosts_and_homes_pass(self):
+        self.repo.commit({"p.md": "\n".join([
+            "token: gh" + "o_short", "x.cloudfront.net", "cd /home/runner/work",
+            "https://console.example.com/home/dashboard", "xo" + "xb-..."]) + "\n"})
+        code, out = self.repo.check()
+        self.assertEqual(code, 0, out)
+
+    def test_author_name_in_denylist_is_refused(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        repo = Repo(tmp.name, name=PERSON + " Rossi")
+        repo.commit({"a.md": "x\n"})
+        code, out = repo.check(PERSON)
+        self.assertEqual(code, 1)
+        self.assertIn("author-or-committer-name", out)
+        self.assertNotIn(PERSON, out)
+        self.assertEqual(repo.check()[0], 0)   # without a denylist: nothing to compare
+
+    def test_public_handle_passes_even_if_denied(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        repo = Repo(tmp.name, name="momillalab")
+        repo.commit({"a.md": "x\n"})
+        # A public handle in the denylist must not break history already published.
+        code, out = repo.check("momillalab\n" + PERSON)
+        self.assertEqual(code, 0, out)
 
     def test_denylist_in_contents_file_names_and_messages(self):
         self.repo.commit({"notes/{}.md".format(PERSON.lower()): "hello\n",
