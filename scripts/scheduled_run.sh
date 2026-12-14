@@ -79,18 +79,6 @@ trim_log() {
     fi
 }
 
-retry() {
-    # GitHub answers 500 now and then, and a snapshot that merely got pushed late
-    # must not page anyone as a failed run. Takes about 90 seconds to give up.
-    local attempt
-    for attempt in 1 2 3 4; do
-        "$@" >> "$LOG" 2>&1 && return 0
-        log "attempt $attempt failed: $*"
-        [ "$attempt" -lt 4 ] && /bin/sleep $((attempt * 15))
-    done
-    return 1
-}
-
 log "--- start ---"
 
 # --- preconditions -----------------------------------------------------------
@@ -134,27 +122,19 @@ SUMMARY="$(printf '%s' "$OUT" | /usr/bin/grep -E 'projects \|' | /usr/bin/tail -
 [ -n "$SUMMARY" ] || SUMMARY="summary not found in the output"
 
 # --- publish the snapshot to git --------------------------------------------
-# Only the snapshots directory. A blanket `git add -A` in an unattended job
-# would sweep up whatever half-finished edit happens to be in the tree.
-if [ -n "$(git status --porcelain -- data/snapshots)" ]; then
-    git add data/snapshots || die git "git add failed"
-    if ! git -c commit.gpgsign=false commit -q -m "Snapshot $(date -u +%Y-%m-%d) (scheduled run)
+# Only data/snapshots, only on main, only with an empty index: see the script.
+# A skipped push (exit 2) is not a failed run, but it must show.
+SKIPPED=""
+PUBLISHED="$(scripts/publish_snapshot.sh "$REPO" "Snapshot $(date -u +%Y-%m-%d) (scheduled run)
 
-$SUMMARY" ; then
-        die git "commit failed"
-    fi
-    # Rebase first: a run from another machine, or a commit made by hand,
-    # would otherwise turn every later push into a rejection.
-    if ! retry git pull -q --rebase --autostash origin main; then
-        die git "rebase on origin/main failed: resolve by hand"
-    fi
-    if ! retry git push -q origin main; then
-        die git "push failed: credentials or network"
-    fi
-    log "snapshot committed and pushed"
-else
-    log "no change to the snapshot: nothing to commit"
-fi
+$SUMMARY" 2>>"$LOG")"
+case $? in
+    0) log "$PUBLISHED" ;;
+    2) SKIPPED="$PUBLISHED"
+       log "WARNING: $SKIPPED"
+       notify "$SKIPPED" ;;
+    *) die git "$PUBLISHED" ;;
+esac
 
 # --- tell someone -------------------------------------------------------------
 # After the push on purpose: an alert must not claim more than what got recorded.
@@ -167,6 +147,7 @@ else
 fi
 
 log "OK - $SUMMARY"
-heartbeat ok completed "$SUMMARY"
+# A skipped push is not a failed run (the data was collected), but it must show.
+heartbeat ok completed "${SKIPPED:+$SKIPPED - }$SUMMARY"
 trim_log
 exit 0
