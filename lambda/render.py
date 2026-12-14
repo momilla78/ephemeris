@@ -3,9 +3,27 @@
 Chart.js (from a CDN) for the one real chart — aggregated spend by service.
 """
 
+import json
 from datetime import datetime, timezone
+from html import escape
 
+# Change both together: the hash is the file's at that exact URL (cdnjs publishes it,
+# api.cdnjs.com/libraries/Chart.js/<version>?fields=sri), and a mismatch blocks the chart.
 CHART_JS_CDN = "https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.5.1/chart.umd.min.js"
+CHART_JS_SRI = "sha512-WoViKhKD4qI2WruSZqv9+kvM4WfFhUMQCLN4QlDTt5aU56fLQy2gYoxWIqlEnXqJy/+Ac5q/hk1oWfqnMDhwMA=="
+
+
+def _h(value) -> str:
+    """Every string from AWS (service names, ARNs, tags, project names) goes through
+    here: a tag is free text, and this page carries its access key in the URL."""
+    return escape(str(value), quote=True)
+
+
+def _js(value) -> str:
+    """Data for the inline script: JSON with <, > and & as \\u escapes, so no string
+    can close the script tag or open a comment that changes how it is parsed."""
+    return (json.dumps(value).replace("<", "\\u003c").replace(">", "\\u003e")
+            .replace("&", "\\u0026"))
 
 
 def _money(amount: float) -> str:
@@ -25,12 +43,12 @@ def _project_section(project: dict, resources_by_project: dict[str, list[dict]])
     name = project["project"]
     resources = resources_by_project.get(name, [])
     services_rows = "".join(
-        f"<tr><td>{s['service']}</td><td class='amount'>{_money(s['amount'])}</td></tr>" for s in project["services"]
+        f"<tr><td>{_h(s['service'])}</td><td class='amount'>{_money(s['amount'])}</td></tr>" for s in project["services"]
     ) or "<tr><td colspan='2' class='muted'>No cost this month</td></tr>"
 
     resource_rows = "".join(
-        f"<tr><td>{r['type']}</td><td class='mono'>{r['arn']}</td>"
-        f"<td>{r['tags'].get('Environment', '')}</td></tr>"
+        f"<tr><td>{_h(r['type'])}</td><td class='mono'>{_h(r['arn'])}</td>"
+        f"<td>{_h(r['tags'].get('Environment', ''))}</td></tr>"
         for r in resources
     ) or "<tr><td colspan='3' class='muted'>No tagged resource found</td></tr>"
 
@@ -38,7 +56,7 @@ def _project_section(project: dict, resources_by_project: dict[str, list[dict]])
     <details class="project">
       <summary>
         <span class="chev">&#9656;</span>
-        <span class="project-name">{name}</span>
+        <span class="project-name">{_h(name)}</span>
         <span class="project-meta">{len(resources)} resources</span>
         <span class="project-cost">{_money(project['mtd_total'])}</span>
       </summary>
@@ -68,7 +86,7 @@ def render_dashboard(cost_summary: dict, resources_by_project: dict[str, list[di
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cost Ledger</title>
-<script src="{CHART_JS_CDN}"></script>
+<script src="{CHART_JS_CDN}" integrity="{CHART_JS_SRI}" crossorigin="anonymous"></script>
 <style>
   :root {{
     --bg: #0b0b16;
@@ -153,9 +171,9 @@ def render_dashboard(cost_summary: dict, resources_by_project: dict[str, list[di
     new Chart(document.getElementById('servicesChart'), {{
       type: 'bar',
       data: {{
-        labels: {chart_labels!r},
+        labels: {_js(chart_labels)},
         datasets: [{{
-          data: {chart_values!r},
+          data: {_js(chart_values)},
           backgroundColor: '#8b7bff',
           borderRadius: 6,
         }}]
