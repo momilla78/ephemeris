@@ -31,7 +31,9 @@ breaks cost down to service level only, so the resource list is unpriced.
 - **Publishing**: private S3 bucket `cost-ledger-dashboard-<automation account id>`
   (public access blocked, encrypted), reachable only through CloudFront with Origin
   Access Control. A CloudFront Function answers 403 unless the URL carries
-  `?key=<dashboard_access_key>`. Caching is disabled
+  `?key=<dashboard_access_key>`. Caching is disabled. Every response carries security
+  headers (CSP, HSTS, `no-referrer`, `nosniff`, `X-Frame-Options: DENY`); access logs
+  are off on purpose, because the key travels in the query string
 - **Data sources**: Cost Explorer (`ce:GetCostAndUsage`, `ce:GetCostForecast`) and
   Organizations (`ListAccounts`) through the management account's read-only role;
   the Resource Groups Tagging API and Route 53 in each project account
@@ -84,7 +86,8 @@ All inputs are in [`variables.tf`](variables.tf); none has a real default.
 One secret: `dashboard_access_key`, the value the dashboard URL must carry as
 `?key=`. Keep it in `TF_VAR_dashboard_access_key` or in the gitignored
 `terraform.tfvars`, never in a commit. Anyone who knows it can read the cost
-dashboard.
+dashboard. To rotate it, set a new value and `terraform apply` (the CloudFront
+Function is republished with it), then update `EPHEMERIS_LEDGER_SOURCE`.
 
 Point Ephemeris at the result with `EPHEMERIS_LEDGER_SOURCE` in `.env`:
 `https://<distribution>/data.json?key=<dashboard_access_key>`.
