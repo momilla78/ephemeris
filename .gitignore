@@ -10,6 +10,10 @@ config/secrets.*
 credentials.json
 service-account*.json
 
+# --- Private working notes of a local session: never in the repository ---
+BRIEF.md
+CLAUDE.local.md
+
 # --- Python ---
 __pycache__/
 *.py[cod]
