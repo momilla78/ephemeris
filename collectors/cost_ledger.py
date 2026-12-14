@@ -21,7 +21,7 @@ import urllib.request
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
-from collectors.base import Collector, CollectorResult
+from collectors.base import Collector, CollectorResult, redact
 from core.models import Component, CostPoint, Signal
 from core.registry import attribute
 
@@ -93,7 +93,7 @@ class CostLedgerCollector(Collector):
             result.signals.append(Signal(
                 kind="collector_no_access", severity="high", source=self.name,
                 title="Cost Ledger data.json unreachable",
-                detail="{}: {}".format(type(exc).__name__, exc),
+                detail=redact("{}: {}".format(type(exc).__name__, exc)),
                 action="Check that the daily Lambda is still publishing and "
                        "that the access key is valid",
             ))

@@ -6,6 +6,7 @@ domain expiry, backup verification, new providers - all are ~50 lines
 here and zero lines in the artifact.
 """
 
+import re
 from dataclasses import dataclass, field
 from typing import Any, Dict, List
 
@@ -18,6 +19,14 @@ class CollectorResult:
     signals: List[Signal] = field(default_factory=list)
     costs: List[CostPoint] = field(default_factory=list)
     errors: List[str] = field(default_factory=list)
+
+
+_URL = re.compile(r"https?://\S+")
+
+
+def redact(text: str) -> str:
+    """Errors land in the committed snapshot: URLs can carry keys (?key=, webhooks)."""
+    return _URL.sub("<redacted url>", text)
 
 
 class Collector:
@@ -38,8 +47,10 @@ class Collector:
     def run(self) -> CollectorResult:
         """Wraps collect() so one broken collector never aborts the run."""
         try:
-            return self.collect()
+            result = self.collect()
         except Exception as exc:  # noqa: BLE001 - deliberate catch-all
-            return CollectorResult(
+            result = CollectorResult(
                 errors=["{}: {}: {}".format(self.name, type(exc).__name__, exc)]
             )
+        result.errors = [redact(str(e)) for e in result.errors]
+        return result
