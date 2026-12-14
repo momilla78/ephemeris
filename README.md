@@ -141,6 +141,10 @@ collector only reads that file. One account per project means cost attribution
 needs no tagging; tags are the fallback. See
 [`infra/ledger/README.md`](infra/ledger/README.md).
 
+The organization around it, with the automation account and the read-only role in each
+account, is [Keystone](https://github.com/momilla78/keystone): a small AWS Organizations
+landing zone in Terraform.
+
 ## A tour of the dashboard
 
 **Projects**: status as declared, everything else measured. An underlined cost has
