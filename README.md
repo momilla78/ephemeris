@@ -191,6 +191,9 @@ cp registry/_template.yaml registry/my-project.yaml  # one file per project
 set -a && . ./.env && set +a && .venv/bin/python run.py
 ```
 
+`boto3` is not in `requirements.txt`: only the Cost Ledger Lambda uses it, and the
+Lambda runtime provides it.
+
 `python run.py --only github` runs one collector, `--skip gcp,uptime` skips some,
 `--no-build` skips the dashboard. Every collector is read-only: nothing changes a
 repository or a cloud resource, and every finding carries the command for you to run.
@@ -215,7 +218,12 @@ repository or a cloud resource, and every finding carries the command for you to
 - **Daily run**: `python3 scripts/install_schedule.py` installs a macOS launchd
   agent (08:30 local). The job leaves a heartbeat on every exit path, so a run that
   stopped is reported by the next one; a failure also raises a notification and a
-  Slack message. Snapshots are committed and pushed by the job.
+  Slack message. Snapshots are committed and pushed by
+  [`scripts/publish_snapshot.sh`](scripts/publish_snapshot.sh): only `data/snapshots`,
+  only on `main` and only with an empty index. On another branch, with something
+  staged, or with uncommitted edits while `origin/main` moved on, the push waits for
+  the next run and the heartbeat says why. Snapshots hold account ids and costs:
+  push them to a private repository only.
 - **Cost Ledger**: `terraform apply` in [`infra/ledger/`](infra/ledger), in your
   automation account.
 - **Alerts**: only `critical` and `high` reach Slack, once, with a reminder after
@@ -230,8 +238,9 @@ Ephemeris also ships the guard used to publish this very repository from a priva
 original: [`scripts/public_guard/`](scripts/public_guard). A denylist built from a
 private base file plus everything the registry knows (project names, account ids,
 domains) is checked by a pre-push hook and by CI on every commit of the copy,
-together with patterns for account ids, emails, home paths, webhooks and keys. The
-checks print file and line, never the matched text. See
+together with patterns for account ids, emails, home paths, Slack webhooks and tokens,
+GitHub tokens, CloudFront hosts, keys, and author names in the denylist (public handles
+excepted). The checks print file and line, never the matched text. See
 [`scripts/check-public.sh`](scripts/check-public.sh) and
 [`scripts/public_guard/install.sh`](scripts/public_guard/install.sh).
 

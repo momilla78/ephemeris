@@ -6,6 +6,17 @@
   commits after `synced_from` on the paths the copy follows (`sync_paths`).
 - Tests for the public-copy guard: `check-public.sh` against throwaway repositories,
   and the denylist built from a registry.
+- Scheduled run: `scripts/publish_snapshot.sh` commits only `data/snapshots`, only on
+  `main` and only with an empty index, never with `--autostash`; a skipped push shows
+  in the heartbeat.
+- Cost Ledger page: every AWS string HTML-escaped, chart data as escaped JSON,
+  Chart.js loaded with Subresource Integrity.
+- Cost Ledger CloudFront: security response headers (CSP, HSTS, no-referrer,
+  nosniff, DENY).
+- Public-copy guard: GitHub and Slack tokens, CloudFront hosts, Linux home paths and
+  author names in the denylist are blocked too.
+- Collector errors have URLs redacted before they reach the snapshot.
+- `boto3` dropped from `requirements.txt` (only the Lambda uses it).
 
 ## 1.0.0 — initial public release
 
