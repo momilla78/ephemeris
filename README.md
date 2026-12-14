@@ -231,6 +231,13 @@ checks print file and line, never the matched text. See
 [`scripts/check-public.sh`](scripts/check-public.sh) and
 [`scripts/public_guard/install.sh`](scripts/public_guard/install.sh).
 
+A copy drifts once the original moves on. Its registry entry can record
+`public_copy_of`, `synced_from` (the original's commit it was last aligned to) and
+`sync_paths`; the hygiene collector then raises a low `public_copy_behind` signal
+when the original has newer commits on those paths. What to port stays a decision,
+so with the default `notify` settings the signal stays on the dashboard and
+never reaches Slack.
+
 ## Testing
 
 ```bash

@@ -101,5 +101,82 @@ class TestHygieneCollector(unittest.TestCase):
         self.assertEqual(self.run_collector(), [])
 
 
+class TestPublicCopySync(unittest.TestCase):
+    """The original is a real repository; the copy only needs its registry entry,
+    plus a checkout when the followed paths are left to the default."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.orig = os.path.join(self.tmp.name, "lantern-core")
+        os.makedirs(self.orig)
+        git(self.orig, "init", "-q")
+        git(self.orig, "remote", "add", "origin",
+            "https://github.com/example-org/lantern-core.git")
+        self.commit(self.orig, "src/app.py", "first")
+        self.base = self.head(self.orig)
+
+    def commit(self, repo, rel, message):
+        write(repo, rel, message)
+        git(repo, "add", "--", rel)
+        git(repo, "-c", "user.name=t", "-c", "user.email=t@example.com",
+            "commit", "-q", "-m", message)
+
+    @staticmethod
+    def head(repo):
+        return subprocess.run(["git", "-C", repo, "rev-parse", "HEAD"], check=True,
+                              capture_output=True, text=True).stdout.strip()
+
+    def run_collector(self, **copy_fields):
+        copy = {"name": "lantern", "status": "active", "repo": "example-org/lantern",
+                "public_copy_of": "lantern-core", **copy_fields}
+        projects = [Project({"name": "lantern-core", "status": "active",
+                             "repo": "example-org/lantern-core"}),
+                    Project(copy)]
+        ctx = {"projects": projects,
+               "rules": {"discovery": {"local_roots": [self.tmp.name]}}}
+        return [s for s in HygieneCollector(ctx).run().signals
+                if s.kind == "public_copy_behind"]
+
+    def test_aligned_copy_is_quiet(self):
+        self.assertEqual(self.run_collector(synced_from=self.base, sync_paths=["src"]), [])
+
+    def test_commits_on_followed_paths_are_reported(self):
+        self.commit(self.orig, "src/app.py", "second")
+        self.commit(self.orig, "src/lib.py", "third")
+        found = self.run_collector(synced_from=self.base, sync_paths=["src"])
+        self.assertEqual([(s.project, s.severity) for s in found], [("lantern", "low")])
+        self.assertIn("2 commit(s)", found[0].detail)
+        self.assertNotIn("2", found[0].title)  # the title is part of the signal id
+
+    def test_commits_elsewhere_do_not_count(self):
+        self.commit(self.orig, "data/snapshot.json", "daily snapshot")
+        self.assertEqual(self.run_collector(synced_from=self.base, sync_paths=["src"]), [])
+
+    def test_default_paths_are_those_both_checkouts_share(self):
+        copy = os.path.join(self.tmp.name, "lantern")
+        os.makedirs(copy)
+        git(copy, "init", "-q")
+        git(copy, "remote", "add", "origin", "https://github.com/example-org/lantern.git")
+        self.commit(copy, "src/app.py", "published")
+        self.commit(self.orig, "notes/private.md", "not in the copy")
+        self.assertEqual(self.run_collector(synced_from=self.base), [])
+        self.commit(self.orig, "src/app.py", "in the copy")
+        self.assertEqual(len(self.run_collector(synced_from=self.base)), 1)
+
+    def test_missing_or_unknown_synced_from_is_reported(self):
+        self.assertIn("Unknown which commit", self.run_collector()[0].detail)
+        self.assertIn("does not exist", self.run_collector(synced_from="0" * 40)[0].detail)
+
+    def test_missing_checkout_of_the_original_is_reported(self):
+        ctx_root = os.path.join(self.tmp.name, "elsewhere")
+        os.makedirs(ctx_root)
+        copy = Project({"name": "lantern", "status": "active", "repo": "example-org/lantern",
+                        "public_copy_of": "lantern-core", "synced_from": self.base})
+        ctx = {"projects": [copy], "rules": {"discovery": {"local_roots": [ctx_root]}}}
+        signals = HygieneCollector(ctx).run().signals
+        self.assertIn("No local checkout", signals[0].detail)
+
+
 if __name__ == "__main__":
     unittest.main()

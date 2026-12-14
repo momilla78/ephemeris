@@ -7,6 +7,14 @@ status: active   # production | active | dormant | archived — meanings in READ
 description: ""
 
 repo: example-org/my-project
+# Only for a public, anonymized copy: the private project it is copied from. It keeps
+# the copy's own names out of the denylist (README, "Publishing a public copy safely").
+# public_copy_of: my-private-project
+# The original's commit this copy was last aligned to or judged against, and the paths
+# of the original it follows (default: the top-level paths both checkouts share). The
+# hygiene collector reports public_copy_behind when the original moved on those paths.
+# synced_from: <full commit hash of the original>
+# sync_paths: [src, tests]
 
 cloud:
   # AWS accounts owning this project, each with the region its resources live in:

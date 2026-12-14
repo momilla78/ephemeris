@@ -1,6 +1,6 @@
 """Repository hygiene across the local checkouts.
 
-Three things that go wrong quietly and are caught by hand, if at all:
+Things that go wrong quietly and are caught by hand, if at all:
 
   remote_credential       a remote URL carrying a password or token, sitting in
                           plain text in .git/config.
@@ -9,6 +9,10 @@ Three things that go wrong quietly and are caught by hand, if at all:
   gitignore_collision     a source file excluded by a pattern meant for secrets,
                           so it silently never reaches the repository. The
                           commit succeeds and CI passes; the code is just absent.
+  public_copy_behind      the original of a public copy has commits, on the paths
+                          the copy follows, after the one the copy was aligned to
+                          (`synced_from` in the registry). A reminder, not a fault:
+                          what to port is a decision, so it stays on the dashboard.
 
 Reads each checkout with plain git commands and never writes. A remote URL
 is never copied into a signal: the signal says which checkout and which remote.
@@ -73,6 +77,7 @@ class HygieneCollector(Collector):
         roots = self.ctx.get("rules", {}).get("discovery", {}).get("local_roots", [])
         by_repo = {normalize_repo(p.repo): p.name
                    for p in self.ctx["projects"] if p.repo}
+        checkouts = {}  # project name -> local path
 
         for root in (os.path.expanduser(r) for r in roots):
             if not os.path.isdir(root):
@@ -83,10 +88,77 @@ class HygieneCollector(Collector):
                     continue
                 origin = repo_from_remote(_git(path, "remote", "get-url", "origin") or "")
                 project = by_repo.get(normalize_repo(origin)) if origin else None
+                if project:
+                    checkouts.setdefault(project, path)
                 self._remotes(result, path, entry, project)
                 self._tracked(result, path, entry, project)
                 self._collisions(result, path, entry, project)
+        self._public_copies(result, checkouts)
         return result
+
+    def _public_copies(self, result: CollectorResult, checkouts):
+        """Is each public copy aligned with its original?
+
+        `synced_from` is the commit of the original the copy was last aligned
+        to, or judged against. Only commits touching `sync_paths` count: the
+        original also changes for reasons that never reach the copy (daily
+        snapshots, registry edits, private notes). Without them, the paths both
+        repositories share at the top level.
+        """
+        for copy in (p for p in self.ctx["projects"] if p.get("public_copy_of")):
+            original = copy["public_copy_of"]
+            fix = "registry/: synced_from: <commit of {}> in the entry of {}".format(
+                original, copy.name)
+            if not copy.get("synced_from"):
+                self._copy_signal(result, copy.name, original,
+                                  "Unknown which commit of the original it is aligned to.",
+                                  "Add to " + fix)
+                continue
+            path = checkouts.get(original)
+            if not path:
+                self._copy_signal(result, copy.name, original,
+                                  "No local checkout of {} under discovery.local_roots: "
+                                  "the alignment cannot be checked.".format(original),
+                                  "Clone {} under one of discovery.local_roots".format(original))
+                continue
+            since = str(copy["synced_from"])
+            if _git(path, "cat-file", "-e", since + "^{commit}") is None:
+                self._copy_signal(result, copy.name, original,
+                                  "Commit {} does not exist in {}.".format(since, original),
+                                  "Fix " + fix)
+                continue
+            paths = copy.get("sync_paths") or self._shared_paths(path, checkouts.get(copy.name))
+            if not paths:
+                continue  # nothing in common: an empty path list would count every commit
+            log = _git(path, "log", "--format=%h", since + "..HEAD", "--", *paths) or ""
+            behind = len(log.split())
+            if behind:
+                self._copy_signal(result, copy.name, original,
+                                  "{} commit(s) in {} after {} touch {}.".format(
+                                      behind, original, since[:7], ", ".join(paths)),
+                                  "In a session of {}: port what is needed (read-only on "
+                                  "the original), then update ".format(copy.name) + fix)
+
+    @staticmethod
+    def _shared_paths(original: str, copy: Optional[str]) -> List[str]:
+        if not copy:
+            return ["."]
+
+        def top(repo: str) -> set:
+            return set((_git(repo, "ls-tree", "--name-only", "HEAD") or "").split())
+
+        return sorted(top(original) & top(copy))
+
+    def _copy_signal(self, result: CollectorResult, copy: str, original: str,
+                     detail: str, action: str):
+        # No count in the title: it is part of the signal id, and would make a
+        # new signal at every commit.
+        result.signals.append(Signal(
+            kind="public_copy_behind", severity="low", source=self.name,
+            project=copy,
+            title="Public copy {} to align with {}".format(copy, original),
+            detail=detail, action=action,
+        ))
 
     def _remotes(self, result: CollectorResult, path: str, name: str, project):
         for line in (_git(path, "config", "--get-regexp", r"^remote\..*\.url$") or "").splitlines():
