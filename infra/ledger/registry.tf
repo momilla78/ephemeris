@@ -22,15 +22,22 @@ locals {
   # Archived projects are deliberately kept in: an archived project is
   # supposed to be empty, and the inventory is exactly how you find out that
   # something came back.
-  project_accounts = {
-    for name, p in local.registry :
-    p.name => {
-      account_id = tostring(one(p.cloud.aws_accounts).id)
-      region     = one(p.cloud.aws_accounts).region
+  #
+  # A project's additional account carries a `label` and is published as
+  # <project>-<label>, so the accounts stay apart on the dashboard; the collector
+  # maps it back to the project by account id. The name also ends up in the STS
+  # session name: letters, digits, `_` and `-` only. Two accounts without a
+  # label are a duplicate key, and terraform refuses them.
+  project_accounts = merge([
+    for p in values(local.registry) : {
+      for a in try(p.cloud.aws_accounts, []) :
+      join("-", compact([p.name, try(a.label, "")])) => {
+        account_id = tostring(a.id)
+        region     = a.region
+      }
+      if try(a.inventory, true)
     }
-    if try(length(p.cloud.aws_accounts), 0) > 0
-    && try(one(p.cloud.aws_accounts).inventory, true)
-  }
+  ]...)
 }
 
 output "project_accounts_from_registry" {

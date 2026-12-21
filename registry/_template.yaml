@@ -20,6 +20,8 @@ cloud:
   # AWS accounts owning this project, each with the region its resources live in:
   #   - {id: "111122223333", region: eu-central-1}
   # One account per project means cost attribution needs no tagging at all.
+  # An additional account needs a `label`, and is shown as <project>-<label>:
+  #   - {id: "444455556666", region: eu-central-1, label: vault}
   aws_accounts: []
   # GCP project ids.
   gcp_projects: []

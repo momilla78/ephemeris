@@ -138,7 +138,9 @@ account (code in [`lambda/`](lambda), Terraform in [`infra/ledger/`](infra/ledge
 follows a role chain into each project account, reads costs, inventory, DNS and the
 organization's account list, and publishes a `data.json` behind CloudFront. The
 collector only reads that file. One account per project means cost attribution
-needs no tagging; tags are the fallback. See
+needs no tagging; tags are the fallback. A project can own more than one account: each
+one after the first has a `label` in the registry and appears as `<project>-<label>`,
+while its costs, resources and signals still belong to the project. See
 [`infra/ledger/README.md`](infra/ledger/README.md).
 
 The organization around it, with the automation account and the read-only role in each

@@ -107,6 +107,15 @@ class CostLedgerCollector(Collector):
         self._org_accounts(data, result)
         return result
 
+    def _project_of(self, data: Dict, name: str) -> str:
+        """The registry project behind a name the Cost Ledger grouped under.
+
+        They differ only for a project's additional accounts, published as
+        <project>-<label> (infra/ledger/registry.tf).
+        """
+        ids = {n: str(a) for a, n in (data.get("accounts") or {}).items()}
+        return attribute(self.ctx["index"], "aws", ids.get(name, "")) or name
+
     # --- checks ------------------------------------------------------------
 
     def _freshness(self, data: Dict, result: CollectorResult):
@@ -250,7 +259,7 @@ class CostLedgerCollector(Collector):
         for name in unreadable:
             result.signals.append(Signal(
                 kind="dns_unreadable", severity="medium", source=self.name,
-                project=name,
+                project=self._project_of(data, name),
                 title="DNS unreadable by Cost Ledger",
                 detail="Route 53 or CloudFront answered with {}: orphaned "
                        "records are not checked until this is solved.".format(
@@ -279,7 +288,7 @@ class CostLedgerCollector(Collector):
                         continue
                     result.signals.append(Signal(
                         kind="dns_dangling", severity="high", source=self.name,
-                        project=owner,
+                        project=self._project_of(data, owner),
                         title="Dangling DNS delegation: {}".format(name),
                         detail="{} is delegated to the name servers of a zone "
                                "that no longer exists (parent zone {}).".format(name, apex),
@@ -299,12 +308,15 @@ class CostLedgerCollector(Collector):
         """
         by_name = {p["name"]: p for p in self.ctx["projects"]}
 
-        for project_name, resources in (data.get("resources") or {}).items():
+        ids = {n: str(a) for a, n in (data.get("accounts") or {}).items()}
+
+        for name, resources in (data.get("resources") or {}).items():
+            project_name = self._project_of(data, name)
             project = by_name.get(project_name)
             # Fill in the account the ARN may be missing, so per-account
             # views stay complete.
-            fallback_account = project.aws_accounts[0] if (
-                project and project.aws_accounts) else ""
+            fallback_account = ids.get(name) or (project.aws_accounts[0] if (
+                project and project.aws_accounts) else "")
 
             for res in resources:
                 arn = res.get("arn", "")

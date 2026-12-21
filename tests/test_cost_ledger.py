@@ -60,6 +60,28 @@ def fixture(generated_at):
 
 
 class TestCostLedgerCollector(unittest.TestCase):
+    def test_additional_account_belongs_to_its_project(self):
+        projects = [Project({"name": "northwind-shop", "status": "production", "cloud": {
+            "aws_accounts": [
+                {"id": "111122223333", "region": "eu-central-1"},
+                {"id": "444455556666", "region": "eu-central-1", "label": "vault"}]}})]
+        payload = fixture(datetime.now(timezone.utc).isoformat())
+        payload["accounts"] = {"111122223333": "northwind-shop",
+                               "444455556666": "northwind-shop-vault"}
+        payload["resources"] = {
+            "northwind-shop": [{"arn": "arn:aws:s3:::main", "type": "s3:", "tags": {}}],
+            "northwind-shop-vault": [{"arn": "arn:aws:s3:::copy", "type": "s3:", "tags": {}}]}
+        payload["dns"] = {"northwind-shop": {"zones": []},
+                          "northwind-shop-vault": {"error": "AccessDenied"}}
+
+        result = self._run(payload, projects)
+
+        self.assertEqual([(c.project, c.account) for c in result.components],
+                         [("northwind-shop", "111122223333"), ("northwind-shop", "444455556666")])
+        self.assertEqual([s.project for s in result.signals if s.kind == "dns_unreadable"],
+                         ["northwind-shop"])
+        self.assertNotIn("account_not_inventoried", [s.kind for s in result.signals])
+
     def _run(self, payload, projects=PROJECTS):
         with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as fh:
             json.dump(payload, fh)

@@ -15,7 +15,8 @@ in the organization that no registry file lists raises `aws_account_unregistered
 
 ## Consequences
 - "Nothing found" means "nothing found where we looked, and we looked where you said".
-- One region per account: a project that spreads over several regions needs one account entry
-  per region, or a wider inventory in the Lambda.
+- One region per account: the inventory of an account covers that region only. A project can
+  list several accounts (the additional ones with a `label`), but a single account spread
+  over several regions needs a wider inventory in the Lambda.
 - One more field to keep current. This is the same idea as "a zero is not an answer" applied
   to geography.
