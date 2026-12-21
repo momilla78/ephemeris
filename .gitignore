@@ -27,7 +27,7 @@ data/latest.json
 dist/
 
 # --- Terraform (infra/ledger) ---
-# terraform.tfvars carries dashboard_access_key: never commit it.
+# terraform.tfvars carries account ids and ARNs: never commit it.
 *.tfvars
 !*.tfvars.example
 .terraform/
