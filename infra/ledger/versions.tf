@@ -1,9 +1,11 @@
 terraform {
   required_version = ">= 1.5.7"
   required_providers {
+    # 6.x also applies default_tags to CloudFront Functions: on an upgrade from 5.x the
+    # first plan adds the tags to the auth function, with its code unchanged.
     aws = {
       source  = "hashicorp/aws"
-      version = "~> 5.0"
+      version = "~> 6.0"
     }
     archive = {
       source  = "hashicorp/archive"
