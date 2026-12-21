@@ -26,6 +26,10 @@
 - `helpers` collector: versions and advisories of the programs an app carries
   (`bundled_programs`).
 - Cost Ledger Terraform: AWS provider 6.
+- Cost Ledger: the dashboard key moves to a CloudFront KeyValueStore read by a
+  `cloudfront-js-2.0` function with a constant-time compare. Terraform never knows the
+  key (the `dashboard_access_key` variable is gone); `scripts/rotate_ledger_credential.sh`
+  writes and rotates it without a redeploy.
 
 ## 1.0.0 — initial public release
 

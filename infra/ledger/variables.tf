@@ -42,12 +42,3 @@ variable "other_account_names" {
   type        = map(string)
   default     = {}
 }
-
-# Shared secret required as ?key=... to view the dashboard, checked by a
-# CloudFront Function (S3 origin stays fully private behind OAC). Set via
-# TF_VAR_dashboard_access_key or terraform.tfvars (gitignored) — never commit
-# it, never print it.
-variable "dashboard_access_key" {
-  type      = string
-  sensitive = true
-}

@@ -5,14 +5,22 @@ resource "aws_cloudfront_origin_access_control" "site" {
   signing_protocol                  = "sigv4"
 }
 
-resource "aws_cloudfront_function" "auth" {
+# The dashboard key, as the single entry "dashboard_key". Terraform creates the store
+# empty and never knows the key: scripts/rotate_ledger_credential.sh writes it, so it is in
+# neither terraform.tfvars nor the state. An empty store answers 403 to everyone.
+# About $0.03 per million reads, $0.001 per write (a rotation).
+resource "aws_cloudfront_key_value_store" "auth" {
   name    = "cost-ledger-auth"
-  runtime = "cloudfront-js-1.0"
-  comment = "Requires ?key=<shared secret> to view the dashboard"
-  publish = true
-  code = templatefile("${path.module}/files/viewer_request.js.tmpl", {
-    dashboard_access_key = var.dashboard_access_key
-  })
+  comment = "Cost Ledger dashboard key, written by scripts/rotate_ledger_credential.sh"
+}
+
+resource "aws_cloudfront_function" "auth" {
+  name                         = "cost-ledger-auth"
+  runtime                      = "cloudfront-js-2.0"
+  comment                      = "Requires ?key=<the key in the cost-ledger-auth store>"
+  publish                      = true
+  key_value_store_associations = [aws_cloudfront_key_value_store.auth.arn]
+  code                         = file("${path.module}/files/viewer_request.js")
 }
 
 # Security headers on every response (free). The page has one inline script (the chart,

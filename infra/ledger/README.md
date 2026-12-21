@@ -30,8 +30,9 @@ breaks cost down to service level only, so the resource list is unpriced.
 - **Schedule**: EventBridge Scheduler, `cron(0 6 * * ? *)` UTC
 - **Publishing**: private S3 bucket `cost-ledger-dashboard-<automation account id>`
   (public access blocked, encrypted), reachable only through CloudFront with Origin
-  Access Control. A CloudFront Function answers 403 unless the URL carries
-  `?key=<dashboard_access_key>`. Caching is disabled. Every response carries security
+  Access Control. A CloudFront Function (`cost-ledger-auth`, `cloudfront-js-2.0`) answers
+  403 unless the URL carries `?key=` with the value of `dashboard_key` in the CloudFront
+  KeyValueStore `cost-ledger-auth`, compared in constant time. Caching is disabled. Every response carries security
   headers (CSP, HSTS, `no-referrer`, `nosniff`, `X-Frame-Options: DENY`); access logs
   are off on purpose, because the key travels in the query string
 - **Data sources**: Cost Explorer (`ce:GetCostAndUsage`, `ce:GetCostForecast`) and
@@ -73,7 +74,6 @@ account, and the three roles of the access chain.
 cd infra/ledger
 cp backend.hcl.example backend.hcl            # gitignored: your state bucket
 cp terraform.tfvars.example terraform.tfvars  # gitignored: your ids and ARNs
-export TF_VAR_dashboard_access_key="$(openssl rand -hex 24)"
 terraform init -backend-config=backend.hcl
 terraform plan
 ```
@@ -83,14 +83,20 @@ Use an SSO session with an admin permission set on the automation account.
 ## Configuration
 
 All inputs are in [`variables.tf`](variables.tf); none has a real default.
-One secret: `dashboard_access_key`, the value the dashboard URL must carry as
-`?key=`. Keep it in `TF_VAR_dashboard_access_key` or in the gitignored
-`terraform.tfvars`, never in a commit. Anyone who knows it can read the cost
-dashboard. To rotate it, set a new value and `terraform apply` (the CloudFront
-Function is republished with it), then update `EPHEMERIS_LEDGER_SOURCE`.
+One secret: the dashboard key, the value the dashboard URL must carry as `?key=`. It
+lives only in the KeyValueStore `cost-ledger-auth` (entry `dashboard_key`) and in
+`EPHEMERIS_LEDGER_SOURCE` in `.env`. Terraform creates the store empty and never knows
+the key, so it is in neither `terraform.tfvars` nor the state: until a key is written,
+the dashboard answers 403 to everyone. Never in a commit, in a command that stays in the
+shell history, or in chat. Anyone who knows it can read the cost dashboard.
 
 Point Ephemeris at the result with `EPHEMERIS_LEDGER_SOURCE` in `.env`:
-`https://<distribution>/data.json?key=<dashboard_access_key>`.
+`https://<distribution>/data.json?key=<dashboard key>`, then write the first key and
+every later one with [`scripts/rotate_ledger_credential.sh`](../../scripts/rotate_ledger_credential.sh).
+It makes a new random key (never printed, never on a command line), writes it to the
+store with its ETag, updates `.env`, and checks that the new key answers 200 and the old
+one 403. No redeploy. It needs credentials for the automation account and
+`EPHEMERIS_AUTOMATION_ACCOUNT_ID`, which it compares with the active credentials.
 
 ## Deployment
 

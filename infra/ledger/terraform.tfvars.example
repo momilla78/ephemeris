@@ -8,4 +8,5 @@ other_account_names = {
   "111122223333" = "management"
   "123456789012" = "automation"
 }
-# dashboard_access_key: set it with TF_VAR_dashboard_access_key, never here.
+# No dashboard key here: it lives only in the CloudFront KeyValueStore and in .env,
+# written by scripts/rotate_ledger_credential.sh.
