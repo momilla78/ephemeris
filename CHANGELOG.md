@@ -18,6 +18,14 @@
   author names in the denylist are blocked too.
 - Collector errors have URLs redacted before they reach the snapshot.
 - `boto3` dropped from `requirements.txt` (only the Lambda uses it).
+- Public-copy guard: 12 digits inside a hex digest (a pip `--hash`, a git SHA) are not
+  an account id; Dependabot's sign-off line passes; `install.sh` stores the denylist as
+  a Dependabot secret too.
+- Registry: a project can own more than one AWS account, each additional one with a
+  `label`.
+- `helpers` collector: versions and advisories of the programs an app carries
+  (`bundled_programs`).
+- Cost Ledger Terraform: AWS provider 6.
 
 ## 1.0.0 — initial public release
 

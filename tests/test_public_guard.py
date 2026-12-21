@@ -80,6 +80,32 @@ class TestCheckPublic(unittest.TestCase):
         for secret in (ACCOUNT, "real.person", "zebedeo"):
             self.assertNotIn(secret, out)
 
+    def test_digits_inside_a_hex_digest_are_not_an_account(self):
+        digest = "ab" + ACCOUNT + "c" * 50                      # 64 hex chars, 12 digits inside
+        self.repo.commit({"requirements.txt": "x==1 \\\n    --hash=sha256:{}\n".format(digest),
+                          "sha.txt": "commit {}\n".format("f" * 4 + ACCOUNT + "e" * 24)})
+        code, out = self.repo.check()
+        self.assertEqual(code, 0, out)
+
+    def test_account_ids_in_every_position_are_found(self):
+        other = "12345" + "6789012"
+        lines = [ACCOUNT, '"{}"'.format(ACCOUNT), "account={}".format(ACCOUNT),
+                 "arn:aws:iam::{}:role/x".format(ACCOUNT), "{},{}".format(ACCOUNT, other),
+                 "acct{}".format(ACCOUNT)]
+        self.repo.commit({"ids.txt": "\n".join(lines) + "\n"})
+        code, out = self.repo.check()
+        self.assertEqual(code, 1)
+        for num in range(1, 7):
+            self.assertIn("ids.txt:{}\taws-account-id".format(num), out)
+        self.assertNotIn(other, out)
+
+    def test_two_adjacent_accounts_are_both_found(self):
+        # A boundary character consumed by the first match would hide the real id after it.
+        self.repo.commit({"b.txt": "111122223333,{}\n".format(ACCOUNT)})
+        code, out = self.repo.check()
+        self.assertEqual(code, 1, out)
+        self.assertIn("b.txt:1\taws-account-id", out)
+
     def test_value_removed_later_is_still_found_in_history(self):
         self.repo.commit({"a.txt": ACCOUNT + "\n"})
         self.repo.commit({"a.txt": "gone\n"})
@@ -142,6 +168,22 @@ class TestCheckPublic(unittest.TestCase):
         code, out = repo.check("momillalab\n" + PERSON)
         self.assertEqual(code, 0, out)
 
+    @unittest.skipUnless(os.path.exists(os.environ.get(
+        "EPHEMERIS_DENYLIST_BASE", os.path.expanduser("~/.config/ephemeris/denylist.txt"))),
+        "needs the personal denylist base file")
+    def test_guard_files_pass_their_own_check(self):
+        # Every public copy commits these files: they must never hold a denied term.
+        denylist = subprocess.run([sys.executable, os.path.join(GUARD, "denylist.py")],
+                                  capture_output=True, text=True, check=True).stdout
+        files = {}
+        for name, path in (("check-public.sh", CHECK),
+                           ("public-check.yml", os.path.join(GUARD, "public-check.yml"))):
+            with open(path) as fh:
+                files["scripts/" + name] = fh.read()
+        self.repo.commit(files)
+        code, out = self.repo.check(denylist)
+        self.assertEqual(code, 0, out)
+
     def test_denylist_in_contents_file_names_and_messages(self):
         self.repo.commit({"notes/{}.md".format(PERSON.lower()): "hello\n",
                           "b.md": "written by {}\n".format(PERSON.upper())}, "thanks " + PERSON)
@@ -167,6 +209,18 @@ class TestCheckPublic(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("author-or-committer-email", out)
         self.assertNotIn("real.person", out)
+
+    def test_dependabot_sign_off_passes_but_not_a_personal_one(self):
+        bot = "Signed-off-by: dependabot[bot] <support@" + "github.com>"
+        self.repo.commit({"a.md": "x\n"}, message="Bump x\n\n" + bot)
+        self.assertEqual(self.repo.check()[0], 0)
+        for line in ("Signed-off-by: dependabot[bot] <{}>".format(MAIL),
+                     bot + " and " + MAIL,
+                     "Signed-off-by: Someone <support@" + "github.com>"):
+            self.repo.commit({"a.md": line + "\n"}, message="Bump y\n\n" + line)
+            code, out = self.repo.check(None, False, "HEAD^!")
+            self.assertEqual(code, 1, line)
+            self.assertIn("(commit message)\temail", out)
 
     def test_public_allow_lists_placeholders(self):
         self.repo.commit({"a.md": ACCOUNT + "\n", ".public-allow": "# demo id\n" + ACCOUNT + "\n"})

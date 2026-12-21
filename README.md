@@ -258,9 +258,11 @@ Ephemeris also ships the guard used to publish this very repository from a priva
 original: [`scripts/public_guard/`](scripts/public_guard). A denylist built from a
 private base file plus everything the registry knows (project names, account ids,
 domains) is checked by a pre-push hook and by CI on every commit of the copy,
-together with patterns for account ids, emails, home paths, Slack webhooks and tokens,
-GitHub tokens, CloudFront hosts, keys, and author names in the denylist (public handles
-excepted). The checks print file and line, never the matched text. See
+together with patterns for account ids (digits inside a hex digest excepted), emails,
+home paths, Slack webhooks and tokens, GitHub tokens, CloudFront hosts, keys, and author
+names in the denylist (public handles excepted). Dependabot's own sign-off line passes,
+and `install.sh` stores the denylist for Dependabot runs too. The checks print file and
+line, never the matched text. See
 [`scripts/check-public.sh`](scripts/check-public.sh) and
 [`scripts/public_guard/install.sh`](scripts/public_guard/install.sh).
 
