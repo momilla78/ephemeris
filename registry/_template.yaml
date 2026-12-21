@@ -44,6 +44,10 @@ cost:
   expected_floor_monthly: null
   explanation: ""
 
+# Only for an app that carries other programs inside: the file of the repo that lists
+# them, one per line (name, version, URL, SHA-256). Each one must be in rules.yaml, helpers.
+# bundled_programs: Support/helpers.lock
+
 # What the public can reach, if anything: checked every morning. Leave it out for
 # a project with nothing exposed.
 # monitor:

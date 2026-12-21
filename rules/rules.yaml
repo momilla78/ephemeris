@@ -57,6 +57,13 @@ uptime:
   cert_warn_days: 21
   domain_warn_days: 25
 
+helpers:
+  # Programs carried inside an app (registry: bundled_programs): where their releases
+  # are, and their module name on osv.dev (ecosystem Go). One missing here is reported.
+  tools: {}
+  # tools:
+  #   restic: {repo: restic/restic, osv: github.com/restic/restic}
+
 security:
   # Level 2 (AI code review) and level 3 (passive scan of the live sites) are
   # started by hand from the dashboard; these say when the reminder fires.
@@ -88,6 +95,9 @@ notify:
     - credentials_missing
     - collector_error
     - security_tool_missing
+    - helper_vulnerable
+    - helper_security_update
+    - helpers_blind
     - security_review_due
     - site_scan_due
   # A finding still open after this long is sent again, once per window.

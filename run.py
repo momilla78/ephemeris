@@ -24,7 +24,7 @@ from core.snapshot import build_snapshot, write_snapshot  # noqa: E402
 
 # Order matters: inbox runs last because it matches deprecations against
 # the inventory the cloud collectors just built.
-COLLECTORS = ["github", "cost_ledger", "gcp", "discovery", "hygiene", "security",
+COLLECTORS = ["github", "cost_ledger", "gcp", "discovery", "hygiene", "security", "helpers",
               "uptime", "inbox", "local_env"]
 
 
@@ -47,6 +47,9 @@ def _load(name, ctx):
     if name == "security":
         from collectors.security import SecurityCollector
         return SecurityCollector(ctx)
+    if name == "helpers":
+        from collectors.helpers import HelpersCollector
+        return HelpersCollector(ctx)
     if name == "uptime":
         from collectors.uptime import UptimeCollector
         return UptimeCollector(ctx)

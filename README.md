@@ -131,6 +131,23 @@ lost its meaning. Ephemeris treats "I cannot see" as a finding, never as zero.
 A finding judged once goes to [`security/accepted.yaml`](security/accepted.yaml)
 with its reason: it stays visible, not as a problem.
 
+**Programs inside an app.** An app that ships other programs (a backup tool carrying
+`restic`, say) puts them out of reach of any package manager. If the registry names a
+lock file in `bundled_programs`, the `helpers` collector reads it from the default branch
+on GitHub and compares each version with the program's releases and with osv.dev. One
+signal per program, the worst one:
+
+| Signal | When | Severity |
+|---|---|---|
+| `helper_vulnerable` | osv.dev has an advisory for that version | The advisory's, on Slack |
+| `helper_security_update` | The notes of a newer release announce a security fix | `medium`, on Slack |
+| `helper_outdated` | There is a newer release, with no such note | `low`, dashboard only |
+| `helpers_blind` | The lock file or a source cannot be read, or a program is not in `rules.yaml` → `helpers.tools` | `medium`, on Slack |
+
+Release notes are read because some publishers announce a security fix only there. The
+lock file says what the next build will carry, not what is installed; vulnerabilities in
+libraries compiled into the programs are seen only when the publisher reports them.
+
 ### The Cost Ledger: the only component that touches AWS
 
 Ephemeris itself holds no AWS credentials. A small Lambda in a dedicated automation
