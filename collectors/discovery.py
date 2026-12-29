@@ -88,7 +88,7 @@ class DiscoveryCollector(Collector):
         proc = subprocess.run(
             ["gh", "repo", "list", "--limit", "500", "--no-archived",
              "--json", "nameWithOwner,url"],
-            capture_output=True, text=True,
+            capture_output=True, text=True, timeout=60,
         )
         if proc.returncode != 0:
             self._blind(result, "GitHub", "`gh repo list` failed: {}".format(

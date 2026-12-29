@@ -36,7 +36,9 @@ _TOKEN_USER = re.compile(r"^(gh[pousr]_|github_pat_)")
 # Names reserved for secrets (the sensitive-file patterns of a .gitignore).
 # .env.example is not one of them: it documents variables, it holds no values.
 SENSITIVE_NAMES = (".env", ".env.local", ".env.*.local", "*.pem", "*.key",
-                   "*secret*", "*password*")
+                   "*secret*", "*password*", ".env.production", ".env.development",
+                   "credentials.json", "service-account*.json", "*.tfstate", "*.tfstate.*",
+                   "id_rsa", "id_ed25519", "*.p12")
 # Words that, inside an ignore pattern, mean "this is meant to hide a secret".
 RESERVED_WORDS = ("secret", "password", "key", ".env", "pem")
 # What counts as source when an ignore pattern swallows it. Config formats

@@ -13,6 +13,7 @@ import json
 import subprocess
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
+from urllib.parse import quote
 
 from collectors.base import Collector, CollectorResult
 from core.models import Signal
@@ -25,19 +26,35 @@ from core.readme_score import PASS_SCORE, score_readme
 CVE_LIST_CAP = 12
 
 
+GH_TIMEOUT = 60
+# What GitHub answers for a repo without that thing: a missing README, Dependabot off.
+_ABSENT = ("HTTP 403", "HTTP 404", "HTTP 410")
+
+
+class GhError(OSError):
+    """GitHub did not answer: not the same as "there is nothing there"."""
+
+
 def _gh(path: str) -> Optional[Any]:
-    """One `gh api` call. Returns None on 404/403 rather than raising,
-    since a missing README or a disabled Dependabot is a normal state."""
-    proc = subprocess.run(
-        ["gh", "api", "-H", "Accept: application/vnd.github+json", path],
-        capture_output=True, text=True,
-    )
+    """One `gh api` call. None means GitHub answered 403, 404 or 410, which is a normal
+    state. Anything else (network, 5xx, timeout, expired session) raises GhError: a day
+    without an answer must not look like a repository without alerts."""
+    where = path.split("?")[0]
+    try:
+        proc = subprocess.run(
+            ["gh", "api", "-H", "Accept: application/vnd.github+json", path],
+            capture_output=True, text=True, timeout=GH_TIMEOUT,
+        )
+    except subprocess.TimeoutExpired:
+        raise GhError("gh api {}: no answer in {}s".format(where, GH_TIMEOUT)) from None
     if proc.returncode != 0:
-        return None
+        if "rate limit" not in proc.stderr and any(code in proc.stderr for code in _ABSENT):
+            return None
+        raise GhError("gh api {}: exit {}".format(where, proc.returncode))
     try:
         return json.loads(proc.stdout)
     except json.JSONDecodeError:
-        return None
+        raise GhError("gh api {}: not JSON".format(where)) from None
 
 
 def _days_since(iso: Optional[str]) -> Optional[int]:
@@ -91,7 +108,11 @@ class GitHubCollector(Collector):
             if project.get("status") == "archived":
                 continue
 
-            meta = _gh("repos/{}".format(repo))
+            try:
+                meta = _gh("repos/{}".format(repo))
+            except GhError as exc:
+                result.errors.append("github: {}".format(exc))
+                continue
             if meta is None:
                 result.errors.append(
                     "github: cannot read repo {} (missing or no access)".format(repo)
@@ -117,8 +138,11 @@ class GitHubCollector(Collector):
                 continue
 
             self._repo_signals(project, repo, meta, stale_days, result)
-            self._cve_signals(project, repo, result)
-            self._readme_signals(project, repo, result)
+            for check in (self._cve_signals, self._ci_signals, self._readme_signals):
+                try:
+                    check(project, repo, result)
+                except GhError as exc:
+                    result.errors.append("github: {}".format(exc))
 
         return result
 
@@ -128,6 +152,7 @@ class GitHubCollector(Collector):
         idle = _days_since(meta.get("pushed_at"))
         project["last_push_days"] = idle
         project["repo_url"] = meta.get("html_url", "")
+        project["default_branch"] = meta.get("default_branch")
 
         # Dormant is a legitimate state - we report the fact, we don't nag.
         # The severity is what changes: a stale PRODUCTION repo is a problem.
@@ -275,6 +300,36 @@ class GitHubCollector(Collector):
                 value=float(len(dismissed)),
                 action="Review whether the reason still holds",
                 url=alert.get("html_url", ""),
+            ))
+
+    def _ci_signals(self, project, repo, result):
+        """The last finished run of each workflow on the default branch."""
+        branch = quote(project.get("default_branch") or "main", safe="")
+        answer = _gh("repos/{}/actions/runs?branch={}&status=completed"
+                     "&exclude_pull_requests=true&per_page=100".format(repo, branch))
+        if answer is None:
+            return  # Actions off
+        latest = {}
+        for run in answer.get("workflow_runs", []):  # newest first
+            # Dependabot and CodeQL default setup run as "dynamic": not this repo's CI.
+            if (run.get("event") in ("dynamic", "pull_request", "pull_request_target")
+                    or run.get("conclusion") in ("skipped", "cancelled", "neutral")):
+                continue
+            latest.setdefault(run.get("workflow_id"), run)
+        dormant = project.get("status") == "dormant"
+        for run in latest.values():
+            if run.get("conclusion") not in ("failure", "timed_out", "startup_failure"):
+                continue
+            result.signals.append(Signal(
+                kind="ci_dormant_failing" if dormant else "ci_failing",
+                severity="low" if dormant else "medium", source=self.name,
+                project=project["name"],
+                title="CI failing: {}".format(run.get("name") or "workflow"),
+                detail="Last finished run on {}: {} ({}).".format(
+                    run.get("head_branch"), run.get("conclusion"),
+                    str(run.get("created_at", ""))[:10]),
+                action="Open the run and fix it, or disable the workflow if nobody needs it",
+                url=run.get("html_url", ""),
             ))
 
     def _readme_signals(self, project, repo, result):

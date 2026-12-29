@@ -124,9 +124,9 @@ class CostLedgerCollector(Collector):
             return
         result.signals.append(Signal(
             kind="stale_data", severity="high", source=self.name,
-            title="AWS data {:.0f} hours old".format(age),
-            detail="Cost Ledger should publish every day at 06:00 UTC. The "
-                   "costs and components shown are from that date.",
+            title="AWS data is stale",
+            detail="{:.0f} hours old. Cost Ledger should publish every day at 06:00 "
+                   "UTC. The costs and components shown are from that date.".format(age),
             value=age,
             action="Check the logs of the cost-ledger Lambda in the "
                    "automation account",

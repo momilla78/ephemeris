@@ -26,6 +26,8 @@ cost:
   # Month-over-month growth that warrants an explanation.
   spike_ratio: 1.5
   spike_min_amount: 2.0
+  # Same signal for a project or account that spent nothing the month before.
+  new_spend_min_amount: 5.0
   # Total portfolio budget. Crossing it is the headline number. 0 disables it.
   portfolio_monthly_budget: 100.0
 
@@ -100,6 +102,7 @@ notify:
     - helpers_blind
     - security_review_due
     - site_scan_due
+    - ci_failing
   # A finding still open after this long is sent again, once per window.
   remind_after_days: 7
   # Weekly "still alive" line, 0 = Monday. Without it a machine that stayed off

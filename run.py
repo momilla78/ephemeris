@@ -136,7 +136,7 @@ def main() -> int:
     signals = sort_signals(signals)
 
     snapshot = build_snapshot(projects, components, signals, costs, errors)
-    path = write_snapshot(snapshot)
+    path = write_snapshot(snapshot, complete=set(selected) >= set(COLLECTORS))
 
     t = snapshot["totals"]
     print("\n{} projects | {} components ({} orphans) | {} signals | {:.2f} USD".format(

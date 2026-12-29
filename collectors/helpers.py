@@ -109,7 +109,7 @@ class HelpersCollector(Collector):
                 continue
             try:
                 programs = _read_lock(project["repo"], path)
-            except ValueError as exc:
+            except (OSError, ValueError) as exc:
                 self._blind(result, project["name"], path, str(exc))
                 continue
             for program, version in programs.items():
@@ -134,7 +134,7 @@ class HelpersCollector(Collector):
         newer, advisories = [], {}
         try:
             newer = _newer_releases(tool["repo"], version)
-        except ValueError as exc:
+        except (OSError, ValueError) as exc:
             self._blind(result, project, program, str(exc))
         try:
             advisories = {

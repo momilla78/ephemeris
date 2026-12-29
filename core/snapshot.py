@@ -65,14 +65,17 @@ def previous_snapshot() -> Optional[Dict]:
         return json.load(fh)
 
 
-def write_snapshot(snapshot: Dict) -> str:
+def write_snapshot(snapshot: Dict, complete: bool = True) -> str:
+    """A partial run (--only, --skip) updates the page only: written to the day's
+    snapshot, it would replace the full one with zeros."""
     os.makedirs(SNAPSHOT_DIR, exist_ok=True)
     path = os.path.join(SNAPSHOT_DIR, "{}.json".format(snapshot["date"]))
-    with open(path, "w") as fh:
-        json.dump(snapshot, fh, indent=2, sort_keys=True, default=str)
+    if complete:
+        with open(path, "w") as fh:
+            json.dump(snapshot, fh, indent=2, sort_keys=True, default=str)
     with open(LATEST, "w") as fh:
         json.dump(snapshot, fh, indent=2, sort_keys=True, default=str)
-    return path
+    return path if complete else LATEST
 
 
 def load_history(limit: int = 26, directory: str = SNAPSHOT_DIR) -> List[Dict]:

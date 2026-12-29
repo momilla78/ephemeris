@@ -65,11 +65,10 @@ def _orphans(components: List[Component], rules: Dict) -> List[Signal]:
         out.append(Signal(
             kind="orphan_resource", severity=cfg.get("severity", "high"),
             source="rules",
-            title="{} orphaned {} resources in {}".format(
-                len(comps), service, account or provider),
-            detail="Not attributable to any registry project, neither by "
-                   "account nor by Project tag. Examples: {}".format(
-                       ", ".join(c.resource_id for c in comps[:3])),
+            title="Orphaned {} resources in {}".format(service, account or provider),
+            detail="{} resources not attributable to any registry project, neither "
+                   "by account nor by Project tag. Examples: {}".format(
+                       len(comps), ", ".join(c.resource_id for c in comps[:3])),
             value=float(len(comps)),
             action="Tag them with Project, or add account {} to a file in "
                    "registry/, or shut them down".format(account),
@@ -125,8 +124,8 @@ def _dormant_spend(projects, costs: List[CostPoint], rules: Dict) -> List[Signal
             continue
         if amount < threshold:
             continue
-        detail = ("The project is declared {} but still spends money "
-                  "in {}.".format(status.get(project), month))
+        detail = ("The project is declared {} but spent {:.2f} USD in "
+                  "{}.".format(status.get(project), amount, month))
         # A declared explanation does not make the spend disappear, but it
         # does change what the reader should do about it: weigh a decision
         # already taken, rather than investigate an unknown.
@@ -138,8 +137,7 @@ def _dormant_spend(projects, costs: List[CostPoint], rules: Dict) -> List[Signal
         out.append(Signal(
             kind="dormant_spend", severity=severity, source="rules",
             project=project,
-            title="{:.2f} USD/month on a project declared {}".format(
-                amount, status.get(project)),
+            title="Spend on a project declared {}".format(status.get(project)),
             detail=detail,
             value=amount,
             action=kill.get(project) or "No kill_switch defined: "
@@ -228,6 +226,7 @@ def _spikes_between(costs: List[CostPoint], rules: Dict,
     cfg = rules.get("cost", {})
     ratio = cfg.get("spike_ratio", 1.5)
     floor = cfg.get("spike_min_amount", 2.0)
+    new_floor = cfg.get("new_spend_min_amount", 5.0)
 
     prev, cur = defaultdict(float), defaultdict(float)
     for c in costs:
@@ -240,9 +239,17 @@ def _spikes_between(costs: List[CostPoint], rules: Dict,
     out = []
     for key, amount in sorted(cur.items(), key=lambda kv: -kv[1]):
         before = prev.get(key, 0.0)
-        if amount < floor or before <= 0:
+        if before <= 0:
+            # Nothing to divide by, but spend that was not there is the clearest spike.
+            if amount >= new_floor:
+                out.append(Signal(
+                    kind="cost_spike", severity="high", source="rules",
+                    project=key if not key.startswith("(orphan)") else None,
+                    title="New spend on {} in {}".format(key, this_month),
+                    detail="{}: 0 USD -> {}: {:.2f} USD".format(prev_month, this_month, amount),
+                    value=amount, action="Check that the new resource is wanted"))
             continue
-        if amount / before < ratio:
+        if amount < floor or amount / before < ratio:
             continue
         # No figure in the title: it is part of the signal id, and a month in
         # progress grows daily, which would send the same alert every morning.
@@ -272,8 +279,8 @@ def _budget(costs: List[CostPoint], rules: Dict) -> List[Signal]:
 
     return [Signal(
         kind="over_budget", severity="critical", source="rules",
-        title="Portfolio over budget: {:.2f} / {:.2f} USD".format(total, budget),
-        detail="Total spend in {} across all providers.".format(month),
+        title="Portfolio over budget in {}".format(month),
+        detail="{:.2f} USD against a budget of {:.2f}, all providers.".format(total, budget),
         value=total - budget,
         action="Review the most expensive items in the Costs section",
     )]

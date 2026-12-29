@@ -251,6 +251,8 @@ class SecurityCollector(Collector):
         alerts = _gh("repos/{}/dependabot/alerts?per_page=100".format(origin))
         ids = set()
         for alert in alerts if isinstance(alerts, list) else []:
+            if alert.get("state") == "fixed":
+                continue  # osv still finds it: GitHub is not showing it any more
             adv = alert.get("security_advisory", {})
             ids.add(adv.get("ghsa_id"))
             ids.update(i.get("value") for i in adv.get("identifiers", []))

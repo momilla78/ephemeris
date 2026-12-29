@@ -1269,6 +1269,7 @@
         "expected_floor_monthly": null,
         "explanation": ""
       },
+      "default_branch": null,
       "description": "Data pipeline: EventBridge triggers Step Functions, Glue jobs land Parquet in S3, Athena on top.",
       "kill_switch": "terraform destroy; the raw bucket has versioning, empty it with the lifecycle rule first",
       "last_push_days": 1,
@@ -1308,6 +1309,7 @@
         "expected_floor_monthly": 7.0,
         "explanation": "Kept on purpose: the Elastic IP and the root volume stay allocated so clients keep one endpoint."
       },
+      "default_branch": null,
       "description": "On-demand WireGuard VPN: the instance starts when needed, the address survives a stop.",
       "kill_switch": "aws ec2 release-address --allocation-id <eip>; terraform destroy",
       "last_push_days": 140,
@@ -1333,6 +1335,7 @@
         "expected_floor_monthly": null,
         "explanation": "Scales to zero; Firestore storage is the only fixed cost."
       },
+      "default_branch": null,
       "description": "Note-taking app on Google Cloud: Cloud Run API, Firestore, Pub/Sub sync.",
       "kill_switch": "gcloud run services delete lumen-api; then shut down the GCP project",
       "last_push_days": 6,
@@ -1366,6 +1369,7 @@
         "expected_floor_monthly": 12.0,
         "explanation": "Production shop: DynamoDB on-demand and CloudFront scale with orders. The floor is Cognito, Route 53 and the always-on API."
       },
+      "default_branch": null,
       "description": "E-commerce storefront: static site, checkout API, order queue.",
       "kill_switch": "terraform destroy in infra/ (empties the buckets first); then delete the Cognito pool export",
       "last_push_days": 2,
@@ -1402,6 +1406,7 @@
         "expected_floor_monthly": 0.5,
         "explanation": "Bedrock tokens are the cost, capped by a per-user daily quota in the API."
       },
+      "default_branch": null,
       "description": "AI assistant: API Gateway and Lambda in front of Amazon Bedrock, history in DynamoDB.",
       "dismissed_cves": 1,
       "kill_switch": "terraform destroy; revoke the Bedrock model access in the console",
@@ -1477,26 +1482,38 @@
       "value": 46.0
     },
     {
+      "action": "Check that the new resource is wanted",
+      "detail": "2026-10: 0 USD -> 2026-11: 6.16 USD",
+      "id": "cost_spike:-:New spend on (orphan) 444455556666 in 2026-11",
+      "kind": "cost_spike",
+      "project": null,
+      "severity": "high",
+      "source": "rules",
+      "title": "New spend on (orphan) 444455556666 in 2026-11",
+      "url": "",
+      "value": 6.16
+    },
+    {
       "action": "No kill_switch defined: add one to registry/quiz-night.yaml",
-      "detail": "The project is declared archived but still spends money in 2026-11.",
-      "id": "dormant_spend:quiz-night:4.10 USD/month on a project declared archived",
+      "detail": "The project is declared archived but spent 4.10 USD in 2026-11.",
+      "id": "dormant_spend:quiz-night:Spend on a project declared archived",
       "kind": "dormant_spend",
       "project": "quiz-night",
       "severity": "high",
       "source": "rules",
-      "title": "4.10 USD/month on a project declared archived",
+      "title": "Spend on a project declared archived",
       "url": "",
       "value": 4.1
     },
     {
       "action": "Tag them with Project, or add account 444455556666 to a file in registry/, or shut them down",
-      "detail": "Not attributable to any registry project, neither by account nor by Project tag. Examples: instance/i-0sidequest, volume/vol-0sidequest",
-      "id": "orphan_resource:-:2 orphaned ec2 resources in 444455556666",
+      "detail": "2 resources not attributable to any registry project, neither by account nor by Project tag. Examples: instance/i-0sidequest, volume/vol-0sidequest",
+      "id": "orphan_resource:-:Orphaned ec2 resources in 444455556666",
       "kind": "orphan_resource",
       "project": null,
       "severity": "high",
       "source": "rules",
-      "title": "2 orphaned ec2 resources in 444455556666",
+      "title": "Orphaned ec2 resources in 444455556666",
       "url": "",
       "value": 2.0
     },
@@ -1538,13 +1555,13 @@
     },
     {
       "action": "aws ec2 release-address --allocation-id <eip>; terraform destroy",
-      "detail": "The project is declared dormant but still spends money in 2026-11. Spend explained in the registry: Kept on purpose: the Elastic IP and the root volume stay allocated so clients keep one endpoint.",
-      "id": "dormant_spend:harbor-vpn:5.55 USD/month on a project declared dormant",
+      "detail": "The project is declared dormant but spent 5.55 USD in 2026-11. Spend explained in the registry: Kept on purpose: the Elastic IP and the root volume stay allocated so clients keep one endpoint.",
+      "id": "dormant_spend:harbor-vpn:Spend on a project declared dormant",
       "kind": "dormant_spend",
       "project": "harbor-vpn",
       "severity": "medium",
       "source": "rules",
-      "title": "5.55 USD/month on a project declared dormant",
+      "title": "Spend on a project declared dormant",
       "url": "",
       "value": 5.55
     },
@@ -1683,7 +1700,7 @@
   ],
   "totals": {
     "by_severity": {
-      "high": 8,
+      "high": 9,
       "info": 3,
       "low": 2,
       "medium": 7
@@ -1692,6 +1709,6 @@
     "month_cost": 68.91,
     "orphans": 2,
     "projects": 6,
-    "signals": 20
+    "signals": 21
   }
 }

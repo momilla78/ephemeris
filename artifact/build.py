@@ -87,8 +87,9 @@ def build(latest=LATEST, snapshot_dir=None, reviews_dir=None, scans_dir=None,
         raise RuntimeError("template.html lost its data placeholder")
 
     payload = json.dumps(snapshot, ensure_ascii=False, default=str)
-    # Keep the inlined JSON from terminating the surrounding <script>.
-    payload = payload.replace("</", "<\\/")
+    # No "<" reaches the page: neither </script> nor <!--<script> can change how the
+    # surrounding script is parsed. Same rule as lambda/render.py.
+    payload = payload.replace("<", "\\u003c")
 
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, "w") as fh:
