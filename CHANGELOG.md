@@ -43,6 +43,9 @@
 - Hygiene: more reserved names (`.env.production`, `*.tfstate`, `id_rsa`, `*.p12`, ...).
 - Public-copy guard: terms next to an underscore and in binary files are found; the
   pre-push hook refuses annotated tags.
+- Public-copy guard: compiled files are read too; in a UTF-8 locale grep skipped their lines.
+- `scripts/check-not-ignored.sh` also fails on a file `.gitignore` excludes but git tracks.
+- Dependabot: monthly update proposals for the actions and the Terraform providers.
 - Cost Ledger Terraform: provider versions locked in `.terraform.lock.hcl`.
 
 ## 1.0.0 — initial public release

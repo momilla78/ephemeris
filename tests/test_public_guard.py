@@ -11,6 +11,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 GUARD = os.path.join(ROOT, "scripts", "public_guard")
@@ -40,7 +41,7 @@ class Repo:
             if text is None:
                 os.remove(full)
             else:
-                with open(full, "w") as fh:
+                with open(full, "w", encoding="utf-8", errors="surrogateescape") as fh:
                     fh.write(text)
         self.git("add", "-A")
         self.git("commit", "-q", "-m", message)
@@ -206,6 +207,14 @@ class TestCheckPublic(unittest.TestCase):
         self.assertEqual((code, "a.txt:1" in out, "b.bin:1" in out), (1, True, True), out)
         self.repo.commit({"a.txt": None, "b.bin": None, "c.txt": "MY_APP_ROLE\n"})
         self.assertEqual(self.repo.check("My_App", False, "HEAD~1..HEAD")[0], 0)
+
+    def test_compiled_file_with_bytes_that_are_not_utf8(self):
+        home = "/Users/" + PERSON.lower()
+        self.repo.commit({"b.bin": "\udcff\0\udce3{}\udcff\0\n".format(home)})
+        with mock.patch.dict(os.environ, {"LC_ALL": "en_US.UTF-8", "LANG": "en_US.UTF-8"}):
+            code, out = self.repo.check(PERSON)
+        self.assertEqual((code, "denylist" in out, "home-path" in out), (1, True, True), out)
+        self.assertNotIn(PERSON.lower(), out)
 
     def test_personal_commit_address_is_refused(self):
         tmp = tempfile.TemporaryDirectory()
