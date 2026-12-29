@@ -50,6 +50,8 @@
 - Cost Ledger Terraform: 1.11 or later (was 1.5.7). The state is locked with a file in S3
   instead of a DynamoDB table: in an existing `backend.hcl` put `use_lockfile = true` in place of
   `dynamodb_table`, then `init -reconfigure`.
+- Dashboard: a "Map" section (where each project runs, its public address, cost and links to the
+  others, with the new optional registry field `uses`) and a "To do" section, read from `TODO.md`.
 
 ## 1.0.0 — initial public release
 

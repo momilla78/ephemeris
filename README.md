@@ -167,10 +167,20 @@ landing zone in Terraform.
 
 ## A tour of the dashboard
 
+**To do**: what is pending across the projects, most urgent first. The one list written by
+hand, in [`TODO.md`](TODO.md): a malformed row shows an error instead of a shorter list.
+
+![To do list with priority, project, what is pending, who does it and when](docs/images/todo.png)
+
 **Projects**: status as declared, everything else measured. An underlined cost has
 a written reason behind it.
 
 ![Projects table: status, last push, components, monthly cost, README score and signal count per project](docs/images/projects.png)
+
+**Map**: where each project runs, its public address, the month's cost and its links to the
+others: whose data, accounts or DNS it uses (`uses` in the registry), seen from both sides.
+
+![Map of the projects: accounts and regions, public addresses, monthly cost and links between projects](docs/images/map.png)
 
 **Components**: what actually exists, by provider or by project; orphans are listed
 apart.
@@ -228,10 +238,12 @@ repository or a cloud resource, and every finding carries the command for you to
 - **`registry/*.yaml`**: one file per project, from
   [`registry/_template.yaml`](registry/_template.yaml): `status`, `repo`,
   `cloud.aws_accounts` (each with its region), `cloud.gcp_projects`, `kill_switch`,
-  `cost.explanation`, `monitor.urls`.
+  `cost.explanation`, `monitor.urls`, `uses`. A `uses` that names an unregistered project
+  stops the run with an error.
 - **`rules/rules.yaml`**: every threshold, with comments. The defaults suit tens to
   a few hundred dollars a month.
 - **`rules/links.yaml`**: the "Useful links" section of the dashboard.
+- **`TODO.md`**: the "To do" section of the dashboard.
 
 ## Deployment
 
