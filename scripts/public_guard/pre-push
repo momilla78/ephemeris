@@ -32,6 +32,9 @@ while read -r local_ref local_sha _remote_ref remote_sha; do
   else
     range=("$remote_sha..$local_sha")
   fi
+  # An annotated tag carries its own message and the tagger's address, which
+  # check-public.sh (commits only) does not read.
+  [[ "$(git cat-file -t "$local_sha")" != tag ]] || block "annotated tag $local_ref: use a lightweight one"
   echo "pre-push: checking $local_ref"
   PUBLIC_DENYLIST_FILE="$denylist" PUBLIC_CHECK_VERBOSE=1 "$guard/../check-public.sh" "${range[@]}" || status=1
   gitleaks git --no-banner --redact --log-opts="${range[*]}" . || status=1

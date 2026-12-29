@@ -200,6 +200,13 @@ class TestCheckPublic(unittest.TestCase):
         self.repo.commit({"a.md": "{}ville\n".format(PERSON)})
         self.assertEqual(self.repo.check(PERSON)[0], 0)
 
+    def test_denylist_term_next_to_an_underscore_and_in_a_binary_file(self):
+        self.repo.commit({"a.txt": "{}_home\n".format(PERSON), "b.bin": "\0{}\0\n".format(PERSON)})
+        code, out = self.repo.check(PERSON)
+        self.assertEqual((code, "a.txt:1" in out, "b.bin:1" in out), (1, True, True), out)
+        self.repo.commit({"a.txt": None, "b.bin": None, "c.txt": "MY_APP_ROLE\n"})
+        self.assertEqual(self.repo.check("My_App", False, "HEAD~1..HEAD")[0], 0)
+
     def test_personal_commit_address_is_refused(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
