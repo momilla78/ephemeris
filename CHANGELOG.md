@@ -47,6 +47,9 @@
 - `scripts/check-not-ignored.sh` also fails on a file `.gitignore` excludes but git tracks.
 - Dependabot: monthly update proposals for the actions and the Terraform providers.
 - Cost Ledger Terraform: provider versions locked in `.terraform.lock.hcl`.
+- Cost Ledger Terraform: 1.11 or later (was 1.5.7). The state is locked with a file in S3 next to
+  the DynamoDB table: an existing `backend.hcl` needs `use_lockfile = true`, then
+  `init -reconfigure`.
 
 ## 1.0.0 — initial public release
 

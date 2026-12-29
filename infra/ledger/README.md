@@ -70,7 +70,7 @@ folder only consumes them, by ARN.
 
 ## Setup
 
-Requirements: Terraform ≥ 1.5.7, an AWS Organization with a dedicated automation
+Requirements: Terraform ≥ 1.11, an AWS Organization with a dedicated automation
 account, and the three roles of the access chain.
 
 ```bash
@@ -82,6 +82,11 @@ terraform plan
 ```
 
 Use an SSO session with an admin permission set on the automation account.
+
+The state is locked with a file next to it in S3 (`use_lockfile`) and still with the DynamoDB
+table, which Terraform reports as deprecated: it goes in a later version. An existing
+`backend.hcl` needs the line `use_lockfile = true`, then `terraform init -reconfigure
+-backend-config=backend.hcl`: the plan must show no changes.
 
 ## Configuration
 

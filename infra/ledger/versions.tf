@@ -1,5 +1,5 @@
 terraform {
-  required_version = ">= 1.5.7"
+  required_version = ">= 1.11.0"
   required_providers {
     # 6.x also applies default_tags to CloudFront Functions: on an upgrade from 5.x the
     # first plan adds the tags to the auth function, with its code unchanged.
@@ -13,7 +13,7 @@ terraform {
     }
   }
 
-  # Partial configuration: bucket, key, region and lock table come from
+  # Partial configuration: bucket, key, region and locks come from
   # backend.hcl (see backend.hcl.example), so no account id lives in code.
   #   terraform init -backend-config=backend.hcl
   backend "s3" {}

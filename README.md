@@ -202,7 +202,7 @@ are running.
 Requirements: Python 3.9+, Git, and for each source you want: the
 [`gh`](https://cli.github.com) CLI logged in, Google Cloud Application Default
 Credentials, the four scanners (`brew install osv-scanner gitleaks semgrep trivy`),
-Docker for the site scan, Terraform ≥ 1.5.7 for the Cost Ledger.
+Docker for the site scan, Terraform ≥ 1.11 for the Cost Ledger.
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt

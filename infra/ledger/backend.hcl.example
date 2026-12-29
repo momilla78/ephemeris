@@ -3,4 +3,5 @@ bucket         = "cost-ledger-terraform-state-123456789012"
 key            = "infra/terraform.tfstate"
 region         = "eu-central-1"
 dynamodb_table = "cost-ledger-terraform-locks"
+use_lockfile   = true
 encrypt        = true
