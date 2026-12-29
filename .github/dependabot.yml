@@ -1,0 +1,19 @@
+# Update proposals once a month, one pull request per ecosystem: they go through CI like any
+# change and nothing is merged on its own.
+# No pip here: requirements.txt has only minimum versions, so there is nothing to raise.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      all:
+        patterns: ["*"]
+  - package-ecosystem: terraform
+    directory: /infra/ledger
+    schedule:
+      interval: monthly
+    groups:
+      all:
+        patterns: ["*"]
