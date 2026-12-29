@@ -83,10 +83,10 @@ terraform plan
 
 Use an SSO session with an admin permission set on the automation account.
 
-The state is locked with a file next to it in S3 (`use_lockfile`) and still with the DynamoDB
-table, which Terraform reports as deprecated: it goes in a later version. An existing
-`backend.hcl` needs the line `use_lockfile = true`, then `terraform init -reconfigure
--backend-config=backend.hcl`: the plan must show no changes.
+The state is locked with a file next to it in S3 (`use_lockfile`), without a DynamoDB table. In an
+existing `backend.hcl` put `use_lockfile = true` in place of `dynamodb_table`, then run `terraform
+init -reconfigure -backend-config=backend.hcl`: the plan must show no changes, and after that the
+old table can be deleted.
 
 ## Configuration
 

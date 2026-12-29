@@ -13,7 +13,7 @@ terraform {
     }
   }
 
-  # Partial configuration: bucket, key, region and locks come from
+  # Partial configuration: bucket, key, region and lock come from
   # backend.hcl (see backend.hcl.example), so no account id lives in code.
   #   terraform init -backend-config=backend.hcl
   backend "s3" {}
