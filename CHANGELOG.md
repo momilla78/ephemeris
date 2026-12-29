@@ -30,6 +30,20 @@
   `cloudfront-js-2.0` function with a constant-time compare. Terraform never knows the
   key (the `dashboard_access_key` variable is gone); `scripts/rotate_ledger_credential.sh`
   writes and rotates it without a redeploy.
+- GitHub collector: a network error, a timeout, a 5xx or an expired session is reported
+  as an error instead of looking like a repository without alerts.
+- `ci_failing`: the last finished run of a workflow on the default branch failed
+  (`ci_dormant_failing`, low, on a dormant project).
+- `cost_spike` also when spend starts from zero (`cost.new_spend_min_amount`).
+- Signal titles no longer carry amounts, ages or counts: the title is part of the id, so
+  the same problem was sent again every day.
+- A partial run (`--only`, `--skip`) no longer overwrites the day's snapshot.
+- Dashboard: no `<` from the data reaches the page.
+- Security: an alert fixed on GitHub no longer hides the same finding of `osv-scanner`.
+- Hygiene: more reserved names (`.env.production`, `*.tfstate`, `id_rsa`, `*.p12`, ...).
+- Public-copy guard: terms next to an underscore and in binary files are found; the
+  pre-push hook refuses annotated tags.
+- Cost Ledger Terraform: provider versions locked in `.terraform.lock.hcl`.
 
 ## 1.0.0 — initial public release
 

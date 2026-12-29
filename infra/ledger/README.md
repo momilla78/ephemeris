@@ -23,6 +23,9 @@ component that talks to AWS, and it only reads.
 Per-resource cost is not available: without a Cost and Usage Report, Cost Explorer
 breaks cost down to service level only, so the resource list is unpriced.
 
+Only the project's own region is read. CloudFront, WAF, IAM and certificates in
+us-east-1 are not in the inventory; their cost still is.
+
 ## Architecture
 
 - **Compute**: Lambda `cost-ledger` (Python 3.12, 256 MB, 60 s timeout), packaged
@@ -62,7 +65,7 @@ folder only consumes them, by ARN.
 | `scheduler.tf` | The daily schedule and the role it invokes the Lambda with |
 | `s3.tf`, `cloudfront.tf`, `files/` | The private bucket, the distribution and the access-key function |
 | `registry.tf` | Project accounts, read from the registry |
-| `variables.tf` | Region, owner tag, account id, role ARNs, account display names, access key |
+| `variables.tf` | Region, owner tag, account id, role ARNs, account display names |
 | `versions.tf` | Providers and the S3 state backend (partial configuration) |
 
 ## Setup

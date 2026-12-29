@@ -14,6 +14,6 @@ Terraform (`infra/ledger/registry.tf`) reads the same files to know which accoun
 
 ## Consequences
 - Adding a project or an account is one commit, and it is monitored from the next run.
-- Anything found in the cloud and absent from the registry becomes an `orphaned_resource`
+- Anything found in the cloud and absent from the registry becomes an `orphan_resource`
   signal: undeclared means unaccounted for.
 - The registry is a hard dependency: a malformed file stops the run, on purpose.

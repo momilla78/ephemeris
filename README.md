@@ -90,7 +90,7 @@ flowchart LR
    certificates, the deprecation inbox, the security scanners.
 3. **Rules** turn facts into judgements, with thresholds in
    [`rules/rules.yaml`](rules/rules.yaml): orphans, missing tags, dormant spend,
-   unexplained spend, cost spikes, budget.
+   unexplained spend, cost spikes (spend that starts from zero included), budget.
 4. **Snapshots**: one JSON per run, committed. Git is the time series; the dashboard
    is a single static page with the data inlined.
 
@@ -118,6 +118,7 @@ lost its meaning. Ephemeris treats "I cannot see" as a finding, never as zero.
 | A collector that cannot read its source | "nothing new" | `discovery_blind`, `uptime_blind`, `dns_unreadable` |
 | A stopped project that still bills | read as waste | asks for `cost.explanation`, then shows it next to the number |
 | A CVE dismissed on GitHub | vanishes from the open alerts | shown again as `cve_accepted`, flagged when no reason was written |
+| GitHub does not answer | "no alerts" | a collector error; only a 403, 404 or 410 means "not there" |
 | A truncated list | looks complete | says how many items it hides |
 
 ### Three security levels
@@ -260,7 +261,8 @@ private base file plus everything the registry knows (project names, account ids
 domains) is checked by a pre-push hook and by CI on every commit of the copy,
 together with patterns for account ids (digits inside a hex digest excepted), emails,
 home paths, Slack webhooks and tokens, GitHub tokens, CloudFront hosts, keys, and author
-names in the denylist (public handles excepted). Dependabot's own sign-off line passes,
+names in the denylist (public handles excepted). Terms are found next to an underscore and
+in binary files too, and the hook refuses annotated tags, whose message no check reads. Dependabot's own sign-off line passes,
 and `install.sh` stores the denylist for Dependabot runs too. The checks print file and
 line, never the matched text. See
 [`scripts/check-public.sh`](scripts/check-public.sh) and
@@ -305,7 +307,9 @@ team's sandbox accounts, with KPIs, is in [`docs/rollout.md`](docs/rollout.md).
 
 - **AWS freshness**: AWS data is as fresh as the Cost Ledger's last run, and the
   account list as fresh as its last `terraform apply`. Both are measured and reported.
-- **AWS inventory** sees tagged resources only (Resource Groups Tagging API).
+- **AWS inventory** sees tagged resources only (Resource Groups Tagging API), and only in
+  the project's own region. CloudFront, WAF, IAM and certificates in us-east-1 are not in
+  the inventory; their cost still is.
 - **GCP costs** need the BigQuery billing export; without it you get a signal, not a zero.
 - **Dependabot** reads the default branch only.
 - **CVE scope**: `critical`, and `high` with runtime scope. The rest is noise on an

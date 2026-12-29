@@ -20,7 +20,7 @@ Every sandbox project is either **sustainable** (owned, declared, within its bud
 
 | KPI | Source | Target |
 |---|---|---|
-| Orphaned resources | `orphaned_resource` signals | Trending to zero; none older than 14 days |
+| Orphaned resources | `orphan_resource` signals | Trending to zero; none older than 14 days |
 | Spend of dormant and archived projects | Cost per project, by status | Explained (`cost.explanation`) or zero |
 | Share of spend attributed to a project | Cost Ledger vs registry | ≥ 95 % |
 | Unexplained data gaps | `cost_source_missing`, `collector_error` | Zero open for more than 2 days |
