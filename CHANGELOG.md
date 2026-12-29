@@ -52,6 +52,8 @@
   `dynamodb_table`, then `init -reconfigure`.
 - Dashboard: a "Map" section (where each project runs, its public address, cost and links to the
   others, with the new optional registry field `uses`) and a "To do" section, read from `TODO.md`.
+- Hygiene: `pre_commit_missing`, a low signal for a checkout whose `check-not-ignored.sh` does not
+  run before a commit; `scripts/install_pre_commit.sh` installs the hook.
 
 ## 1.0.0 — initial public release
 

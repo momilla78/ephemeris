@@ -13,6 +13,8 @@ Things that go wrong quietly and are caught by hand, if at all:
                           the copy follows, after the one the copy was aligned to
                           (`synced_from` in the registry). A reminder, not a fault:
                           what to port is a decision, so it stays on the dashboard.
+  pre_commit_missing      a checkout with scripts/check-not-ignored.sh but no pre-commit
+                          hook that runs it. Hooks are not cloned.
 
 Reads each checkout with plain git commands and never writes. A remote URL
 is never copied into a signal: the signal says which checkout and which remote.
@@ -95,6 +97,7 @@ class HygieneCollector(Collector):
                 self._remotes(result, path, entry, project)
                 self._tracked(result, path, entry, project)
                 self._collisions(result, path, entry, project)
+                self._pre_commit(result, path, entry, project)
         self._public_copies(result, checkouts)
         return result
 
@@ -216,6 +219,27 @@ class HygieneCollector(Collector):
                            entry, pattern, ", ".join(source[:3])),
                 action="Rename the file or folder (e.g. credential-*): never "
                        "a !pattern exception in .gitignore",
+            ))
+
+    def _pre_commit(self, result: CollectorResult, path: str, name: str, project):
+        if not os.path.isfile(os.path.join(path, "scripts", "check-not-ignored.sh")):
+            return
+        # --git-path follows core.hooksPath.
+        hook = (_git(path, "rev-parse", "--git-path", "hooks/pre-commit") or "").strip()
+        hook = os.path.join(path, hook)
+        try:
+            with open(hook, encoding="utf-8") as fh:
+                runs = "check-not-ignored.sh" in fh.read() and os.access(hook, os.X_OK)
+        except OSError:
+            runs = False
+        if not runs:
+            result.signals.append(Signal(
+                kind="pre_commit_missing", severity="low", source=self.name,
+                project=project,
+                title="No pre-commit hook in {}".format(name),
+                detail="Nothing checks before a commit whether .gitignore hides a source "
+                       "file. Hooks do not come with git clone.",
+                action="scripts/install_pre_commit.sh {}".format(shlex.quote(path)),
             ))
 
     @staticmethod

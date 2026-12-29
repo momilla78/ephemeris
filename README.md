@@ -299,6 +299,11 @@ the demo data. CI ([`.github/workflows/`](.github/workflows)) runs
 if it differs from what is committed, builds the demo dashboard, runs
 `terraform fmt` and `terraform validate`, gitleaks, and the public-copy check.
 
+`check-not-ignored.sh` finds a source file hidden by `.gitignore` only where that file exists, in
+the working tree: `scripts/install_pre_commit.sh <checkout>...` makes it run before every commit.
+Git does not clone hooks, so the hygiene collector reports a checkout that has the script but not
+the hook (`pre_commit_missing`, low).
+
 ## Repository structure
 
 | Path | Contents |

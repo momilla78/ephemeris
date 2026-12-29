@@ -68,6 +68,17 @@ class TestHygieneCollector(unittest.TestCase):
         self.assertNotIn("hunter2", text)
         self.assertIn("leaky", found[0].detail)
 
+    def test_missing_pre_commit_hook_is_reported_until_installed(self):
+        check = os.path.join(self.repo, "scripts", "check-not-ignored.sh")
+        write(self.repo, "scripts/check-not-ignored.sh", "#!/bin/sh\n")
+        os.chmod(check, 0o755)
+        self.assertEqual([s.kind for s in self.run_collector()], ["pre_commit_missing"])
+        installer = os.path.join(os.path.dirname(__file__), "..", "scripts", "install_pre_commit.sh")
+        subprocess.run([installer, self.repo], check=True, capture_output=True)
+        self.assertEqual(self.run_collector(), [])
+        git(self.repo, "config", "core.hooksPath", ".githooks")  # hides .git/hooks
+        self.assertEqual([s.kind for s in self.run_collector()], ["pre_commit_missing"])
+
     def test_tracked_sensitive_file_is_reported(self):
         write(self.repo, "deploy/server.pem")
         git(self.repo, "add", "deploy/server.pem")
