@@ -16,6 +16,12 @@ repo: example-org/my-project
 # synced_from: <full commit hash of the original>
 # sync_paths: [src, tests]
 
+# Only if it depends on another registered project to work: whose data, accounts or DNS
+# it uses. Shown in the dashboard's map, on both projects. Write only what the code or
+# the configuration confirms.
+# uses:
+#   - {project: my-domain, what: "DNS record app.example.com"}
+
 cloud:
   # AWS accounts owning this project, each with the region its resources live in:
   #   - {id: "111122223333", region: eu-central-1}

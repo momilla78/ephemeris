@@ -4,6 +4,9 @@ status: active
 description: "AI assistant: API Gateway and Lambda in front of Amazon Bedrock, history in DynamoDB."
 repo: example-org/pocket-chat
 
+uses:
+  - {project: northwind-shop, what: "product catalogue, read through the shop API"}
+
 cloud:
   aws_accounts:
     - {id: "333344445555", region: us-east-1}

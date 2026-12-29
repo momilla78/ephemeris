@@ -4,6 +4,9 @@ status: active
 description: "Data pipeline: EventBridge triggers Step Functions, Glue jobs land Parquet in S3, Athena on top."
 repo: example-org/atlas-ingest
 
+uses:
+  - {project: northwind-shop, what: "nightly export of the orders table"}
+
 cloud:
   aws_accounts:
     - {id: "222233334444", region: eu-west-1}

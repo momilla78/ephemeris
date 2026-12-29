@@ -6,6 +6,7 @@ resources, so the snapshot is injected into the template at build time.
 
 import json
 import os
+import re
 
 import yaml
 
@@ -15,6 +16,7 @@ TEMPLATE = os.path.join(HERE, "template.html")
 LATEST = os.path.join(ROOT, "data", "latest.json")
 OUT = os.path.join(ROOT, "dist", "index.html")
 LINKS = os.path.join(ROOT, "rules", "links.yaml")
+TODO = os.path.join(ROOT, "TODO.md")
 
 PLACEHOLDER = "/*__EPHEMERIS_DATA__*/null"
 
@@ -37,6 +39,39 @@ def load_links(path=LINKS):
         return [], "rules/links.yaml is not valid YAML"
     except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
         return [], "rules/links.yaml: {}".format(exc)
+
+
+TODO_HEADING = re.compile(r"^#{1,6} Open now \(updated (\d{4}-\d{2}-\d{2})\)$")
+TODO_COLUMNS = ["Priority", "Project", "What", "Who", "When"]
+TODO_PRIORITIES = ["high", "medium", "low"]
+
+
+def load_todo(path=TODO):
+    """The "Open now" table of TODO.md, most urgent first. A malformed table is reported
+    in the section, never shown in part: a missing item would look like a closed one."""
+    try:
+        with open(path, encoding="utf-8") as fh:
+            lines = [line.strip() for line in fh]
+    except (OSError, UnicodeDecodeError) as exc:
+        return {"items": [], "error": "TODO.md: {}".format(type(exc).__name__)}
+    start = next((i for i, line in enumerate(lines) if TODO_HEADING.match(line)), None)
+    if start is None:
+        return {"items": [], "error": "TODO.md: no heading 'Open now (updated YYYY-MM-DD)'"}
+    table = []
+    for number, line in enumerate(lines[start + 1:], start + 2):
+        if line.startswith("#"):
+            break
+        if line.startswith("|"):
+            table.append((number, [cell.strip() for cell in line.strip("|").split("|")]))
+    if len(table) < 2 or table[0][1] != TODO_COLUMNS:
+        return {"items": [], "error": "TODO.md: the 'Open now' table does not have the expected columns"}
+    items = []
+    for number, cells in table[2:]:
+        if len(cells) != len(TODO_COLUMNS) or not all(cells) or cells[0] not in TODO_PRIORITIES:
+            return {"items": [], "error": "TODO.md, line {}: item not valid".format(number)}
+        items.append(dict(zip(("priority", "project", "what", "who", "when"), cells)))
+    items.sort(key=lambda item: TODO_PRIORITIES.index(item["priority"]))
+    return {"items": items, "updated": TODO_HEADING.match(lines[start]).group(1), "error": None}
 
 
 def load_security(root=ROOT, reviews_dir=None, scans_dir=None, demo=False):
@@ -67,15 +102,16 @@ def load_security(root=ROOT, reviews_dir=None, scans_dir=None, demo=False):
 
 
 def build(latest=LATEST, snapshot_dir=None, reviews_dir=None, scans_dir=None,
-          demo=False) -> str:
+          todo=TODO, demo=False) -> str:
     """Renders dist/index.html. The defaults read the real run; the demo passes
-    the folders under examples/."""
+    the files under examples/."""
     from core.snapshot import SNAPSHOT_DIR, load_history
 
     with open(latest) as fh:
         snapshot = json.load(fh)
     snapshot["history"] = load_history(directory=snapshot_dir or SNAPSHOT_DIR)
     snapshot["links"], snapshot["links_error"] = load_links()
+    snapshot["todo"] = load_todo(todo)
     snapshot["security"] = load_security(reviews_dir=reviews_dir, scans_dir=scans_dir,
                                          demo=demo)
     snapshot["demo"] = demo

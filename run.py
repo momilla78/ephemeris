@@ -79,7 +79,7 @@ def demo() -> int:
     out = build(latest=os.path.join(snapshots, files[-1]), snapshot_dir=snapshots,
                 reviews_dir=os.path.join(EXAMPLES, "security", "reviews"),
                 scans_dir=os.path.join(EXAMPLES, "security", "site-scans"),
-                demo=True)
+                todo=os.path.join(EXAMPLES, "TODO.md"), demo=True)
     print("demo dashboard ({} days of invented data): {}".format(
         len(files), os.path.relpath(out)))
     return 0

@@ -234,7 +234,9 @@ abbr.declared{text-decoration:underline dotted var(--accent);text-underline-offs
     </div>
 
     <section class="panel" id="p-overview"></section>
+    <section class="panel" id="p-todo" hidden></section>
     <section class="panel" id="p-projects" hidden></section>
+    <section class="panel" id="p-map" hidden></section>
     <section class="panel" id="p-components" hidden></section>
     <section class="panel" id="p-costs" hidden></section>
     <section class="panel" id="p-signals" hidden></section>
@@ -301,6 +303,14 @@ function meter(score,max){
 /* A declared cost is a different fact from an undeclared one of the same size:
    the first has a decision behind it. Marking it here is what stops the next
    cost review from re-opening a question someone already answered. */
+function monthCosts(){
+  const out = {};
+  costs.filter(c=>c.month===D.current_month).forEach(c=>{
+    const k = c.project || "__orphan__";
+    out[k] = (out[k]||0) + c.amount;
+  });
+  return out;
+}
 function costCell(p, amount){
   const cost = p.cost || {};
   const why = (cost.explanation||"").trim();
@@ -390,11 +400,7 @@ function sparkline(){
 
 /* ---------- projects ---------- */
 function renderProjects(){
-  const costByProject = {};
-  costs.filter(c=>c.month===D.current_month).forEach(c=>{
-    const k = c.project || "__orphan__";
-    costByProject[k] = (costByProject[k]||0) + c.amount;
-  });
+  const costByProject = monthCosts();
   const sigByProject = {};
   signals.forEach(s=>{ if(s.project){ (sigByProject[s.project]=sigByProject[s.project]||[]).push(s); }});
   const compByProject = {};
@@ -432,6 +438,58 @@ function renderProjects(){
       The README bar follows the documentation rubric: the tick marks the threshold of 70 out of 140.
       An <abbr class="declared" title="Example: hover an underlined cost to read its reason.">underlined</abbr>
       cost has a written reason in the registry — hover it to read it.</p>`;
+}
+
+/* ---------- map ---------- */
+function renderMap(){
+  const cost = monthCosts();
+  const list = items => items.length
+    ? items.map(i=>`<div>${i}</div>`).join("") : `<span class="faint">—</span>`;
+  const out = (url, label) => `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(label)} ↗</a>`;
+  const where = p => {
+    const c = p.cloud || {};
+    return list((c.aws_accounts||[]).map(a=>
+        `AWS ${esc(a.region||"")}${a.label?` · ${esc(a.label)}`:""} <span class="mono faint">${esc(a.id||a)}</span>`)
+      .concat((c.gcp_projects||[]).map(g=>`GCP <span class="mono faint">${esc(g)}</span>`)));
+  };
+  const address = p => {
+    const m = p.monitor || {};
+    return list((m.urls||[]).map(u=>out(u, u.replace(/^https:\/\//,"")))
+      .concat((m.domains||[]).map(d=>`domain ${esc(d)}`))
+      .concat(p.public_copy_of && p.repo ? [out("https://github.com/"+p.repo, "github.com/"+p.repo)] : []));
+  };
+  const links = p => {
+    const line = (kind, name, what) =>
+      `<span class="dim">${kind}</span> <b>${esc(name)}</b>${what?` <span class="dim">— ${esc(what)}</span>`:""}`;
+    const others = projects.filter(o=>o!==p);
+    return list([]
+      .concat(p.public_copy_of ? [line("public copy of", p.public_copy_of)] : [])
+      .concat(others.filter(o=>o.public_copy_of===p.name).map(o=>line("public copy:", o.name)))
+      .concat((p.uses||[]).map(u=>line("uses", u.project, u.what)))
+      .concat(others.flatMap(o=>(o.uses||[]).filter(u=>u.project===p.name).map(u=>line("used by", o.name, u.what)))));
+  };
+  const stopped = p => p.status==="dormant" || p.status==="archived";
+  const groups = [
+    ["In use", p=>!stopped(p) && !p.public_copy_of],
+    ["Public copies", p=>!stopped(p) && p.public_copy_of],
+    ["Dormant and archived", stopped],
+  ];
+  return groups.map(([title, keep])=>{
+    const rows = projects.filter(keep).sort((a,b)=>a.name.localeCompare(b.name));
+    if(!rows.length) return "";
+    return `<div class="sec"><h3>${title}</h3><div class="wrap"><table>
+      <thead><tr><th>Project</th><th>Runs on</th><th>Public address</th>
+        <th class="num">Cost/month</th><th>Links</th></tr></thead><tbody>
+      ${rows.map(p=>`<tr>
+        <td><div style="font-weight:600;margin-bottom:5px;white-space:nowrap">${esc(p.name)}</div>
+          <span class="st st-${esc(p.status)}">${esc(p.status)}</span></td>
+        <td>${where(p)}</td>
+        <td>${address(p)}</td>
+        <td class="num">${cost[p.name]!=null?costCell(p,cost[p.name]):`<span class="faint">—</span>`}</td>
+        <td>${links(p)}</td></tr>`).join("")}
+      </tbody></table></div></div>`;
+  }).join("") + `<p class="dim" style="font-size:12.5px">
+    Drawn from the registry at every run. A dash under "Runs on" means no cloud account is registered.</p>`;
 }
 
 /* ---------- components ---------- */
@@ -571,6 +629,27 @@ function copyText(text){
 }
 
 /* ---------- links ---------- */
+const TODO = D.todo || {items:[], error:"no list in this build"};
+const inlineCode = s => esc(s).replace(/`([^`]+)`/g, '<code class="mono">$1</code>');
+function renderTodo(){
+  if(TODO.error) return `<div class="empty"><b>List not loaded</b>${esc(TODO.error)}</div>`;
+  if(!TODO.items.length) return `<div class="empty"><b>Nothing pending</b>List updated on ${esc(TODO.updated)}.</div>`;
+  return `<div class="sig">` + TODO.items.map(t => `
+    <div class="sig-row" style="${sevVars(t.priority)}">
+      <div class="stripe"></div>
+      <div class="sig-sev"><span class="pill">${esc(t.priority)}</span></div>
+      <div class="sig-body">
+        <div class="t">${esc(t.project)}</div>
+        <div class="d">${inlineCode(t.what)}</div>
+      </div>
+      <div class="sig-meta">
+        <span class="tag">who: ${esc(t.who)}</span>
+        <span class="tag src">when: ${esc(t.when)}</span>
+      </div>
+    </div>`).join("") + `</div>
+    <p class="dim">List updated on ${esc(TODO.updated)}. It is edited in TODO.md.</p>`;
+}
+
 function renderLinks(){
   if(D.links_error) return `<div class="empty"><b>Links not loaded</b>${esc(D.links_error)}</div>`;
   return (D.links||[]).map(g=>`<div class="sec"><h3>${esc(g.group)}</h3>
@@ -590,9 +669,15 @@ const SECTIONS = [
   {id:"overview", label:"Overview", title:"Overview",
    sub:"The state of the portfolio at a glance, and the actions that deserve attention now.",
    count:()=>null, render:renderOverview},
+  {id:"todo", label:"To do", title:"To do",
+   sub:"What is pending across the projects, most urgent first. Signals are measured; this list is written by hand.",
+   count:()=>TODO.items.length||null, render:renderTodo},
   {id:"projects", label:"Projects", title:"Projects",
    sub:"One project per row. Status as declared in the registry, everything else measured.",
    count:()=>projects.length, render:renderProjects},
+  {id:"map", label:"Map", title:"Map",
+   sub:"Where each project runs, where it can be reached, what it costs and which others it is linked to.",
+   count:()=>null, render:renderMap},
   {id:"components", label:"Components", title:"Components",
    sub:"What actually exists in your accounts, by provider or by project.",
    count:()=>components.length, render:renderComponents},

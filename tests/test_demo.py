@@ -36,6 +36,15 @@ class TestDemoData(unittest.TestCase):
         self.assertEqual(latest()[0]["errors"], [])
 
 
+    def test_map_and_to_do_have_something_to_show(self):
+        from artifact.build import load_todo
+        projects = latest()[0]["projects"]
+        self.assertTrue(any(p.get("uses") for p in projects))
+        todo = load_todo(os.path.join(ROOT, "examples", "TODO.md"))
+        self.assertIsNone(todo["error"])
+        self.assertTrue(todo["items"])
+
+
 class TestDemoBuild(unittest.TestCase):
     def test_page_carries_no_local_path(self):
         import run

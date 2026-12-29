@@ -97,7 +97,21 @@ def load_registry(directory: str = REGISTRY_DIR) -> List[Project]:
             )
         projects.append(Project(data))
 
+    check_uses(projects)
     return projects
+
+
+def check_uses(projects: List[Project]) -> None:
+    """Every `uses` entry names a registered project and says what for. A link to a
+    renamed project would otherwise vanish from the map without a word."""
+    names = {p.name for p in projects}
+    for p in projects:
+        for link in p.get("uses") or []:
+            if (not isinstance(link, dict) or link.get("project") not in names - {p.name}
+                    or not link.get("what")):
+                raise ValueError(
+                    "registry, {}: each `uses` needs `project`, the name of another "
+                    "registered project, and `what`".format(p.name))
 
 
 def build_attribution_index(projects: List[Project]) -> Dict[str, Any]:

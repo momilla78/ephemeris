@@ -4,6 +4,9 @@ status: archived
 description: "Pub-quiz scoring app. Archived after the season ended."
 repo: example-org/quiz-night
 
+uses:
+  - {project: northwind-shop, what: "quiz.example.com, delegated from its DNS zone"}
+
 cloud:
   aws_accounts:
     - {id: "666677778888", region: eu-central-1}

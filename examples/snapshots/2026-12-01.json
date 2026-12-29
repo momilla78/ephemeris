@@ -1302,7 +1302,13 @@
       },
       "repo": "example-org/atlas-ingest",
       "repo_url": "https://github.com/example-org/atlas-ingest",
-      "status": "active"
+      "status": "active",
+      "uses": [
+        {
+          "project": "northwind-shop",
+          "what": "nightly export of the orders table"
+        }
+      ]
     },
     {
       "cloud": {
@@ -1429,7 +1435,13 @@
       },
       "repo": "example-org/pocket-chat",
       "repo_url": "https://github.com/example-org/pocket-chat",
-      "status": "active"
+      "status": "active",
+      "uses": [
+        {
+          "project": "northwind-shop",
+          "what": "product catalogue, read through the shop API"
+        }
+      ]
     },
     {
       "cloud": {
@@ -1449,7 +1461,13 @@
       "name": "quiz-night",
       "notes": "Archived on 2026-09-30.",
       "repo": "example-org/quiz-night",
-      "status": "archived"
+      "status": "archived",
+      "uses": [
+        {
+          "project": "northwind-shop",
+          "what": "quiz.example.com, delegated from its DNS zone"
+        }
+      ]
     }
   ],
   "signals": [
