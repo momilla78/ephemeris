@@ -57,14 +57,18 @@ def load_todo(path=TODO):
     start = next((i for i, line in enumerate(lines) if TODO_HEADING.match(line)), None)
     if start is None:
         return {"items": [], "error": "TODO.md: no heading 'Open now (updated YYYY-MM-DD)'"}
-    table = []
+    table, inside = [], False
     for number, line in enumerate(lines[start + 1:], start + 2):
         if line.startswith("#"):
             break
-        if line.startswith("|"):
+        # In Markdown a table goes on until a blank line, with or without the first "|".
+        inside = line.startswith("|") or (inside and bool(line))
+        if inside:
             table.append((number, [cell.strip() for cell in line.strip("|").split("|")]))
     if len(table) < 2 or table[0][1] != TODO_COLUMNS:
         return {"items": [], "error": "TODO.md: the 'Open now' table does not have the expected columns"}
+    if not all(re.match(r"^:?-+:?$", cell) for cell in table[1][1]):
+        return {"items": [], "error": "TODO.md, line {}: separator row missing".format(table[1][0])}
     items = []
     for number, cells in table[2:]:
         if len(cells) != len(TODO_COLUMNS) or not all(cells) or cells[0] not in TODO_PRIORITIES:

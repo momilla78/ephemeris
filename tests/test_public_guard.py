@@ -216,6 +216,10 @@ class TestCheckPublic(unittest.TestCase):
         self.assertEqual((code, "denylist" in out, "home-path" in out), (1, True, True), out)
         self.assertNotIn(PERSON.lower(), out)
 
+    def test_accented_term_in_another_case(self):
+        self.repo.commit({"b.txt": "SOCIET\u00c0 X\n"})
+        self.assertEqual(self.repo.check("Societ\u00e0")[0], 1)
+
     def test_personal_commit_address_is_refused(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)

@@ -54,6 +54,9 @@
   others, with the new optional registry field `uses`) and a "To do" section, read from `TODO.md`.
 - Hygiene: `pre_commit_missing`, a low signal for a checkout whose `check-not-ignored.sh` does not
   run before a commit; `scripts/install_pre_commit.sh` installs the hook.
+- Dashboard: in "To do", a row without its first `|` is kept and a missing separator row is reported,
+  instead of losing an item without a word.
+- Public-copy guard: a term with accents is found whatever its case.
 
 ## 1.0.0 — initial public release
 

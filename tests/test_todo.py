@@ -39,6 +39,12 @@ class TodoTest(unittest.TestCase):
             self.assertEqual(todo["items"], [], row)
             self.assertIn("line 10", todo["error"])
 
+    def test_a_row_without_the_first_pipe_or_a_missing_separator_is_not_lost(self):
+        todo = load(HEAD + "| high | B | b | x | y |\nlow | A | a | x | y\n")
+        self.assertEqual([i["project"] for i in todo["items"]], ["B", "A"])
+        self.assertTrue(load(HEAD.replace("|---|---|---|---|---|\n", "")
+                             + "| high | B | b | x | y |\n| low | A | a | x | y |\n")["error"])
+
     def test_missing_file_heading_or_columns_report_instead_of_raising(self):
         self.assertTrue(load_todo("/nonexistent/TODO.md")["error"])
         self.assertTrue(load("# To do\n")["error"])
